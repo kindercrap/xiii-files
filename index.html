@@ -30,6 +30,7 @@
     <nav class="app-tabs" role="tablist" aria-label="BTC tools">
       <button class="app-tab active" type="button" role="tab" aria-selected="true" aria-controls="archive-view" data-view="archive">Unit Archive</button>
       <button class="app-tab" type="button" role="tab" aria-selected="false" aria-controls="battle-simulator-view" data-view="simulator">Battle Simulator</button>
+      <button class="app-tab" type="button" role="tab" aria-selected="false" aria-controls="damage-simulator-view" data-view="damage-simulator">Damage Simulator</button>
       <button class="app-tab" type="button" role="tab" aria-selected="false" aria-controls="team-builder-view" data-view="builder">Team Building</button>
       <button class="app-tab" type="button" role="tab" aria-selected="false" aria-controls="carnival-view" data-view="carnival">Carnival Banner Simulator</button>
       <button class="app-tab" type="button" role="tab" aria-selected="false" aria-controls="potential-wheel-view" data-view="potential-wheel">Potential Wheel Simulator</button>
@@ -140,6 +141,59 @@
           <div><strong>APK-informed rules</strong><p>Higher total CP acts first. Four units begin On Field, but each side turn selects a maximum of three primary command cards; passive-triggered skills and pursuits are extra actions. Slot 5 enters from Backup on the next turn after a defeat. The model audits active skills, equipped natural-gift/rank passives, and each unit's UR Ability Sphere, mapping APK events including side-turn, card release, damage, hit, healing, death, Weak, Power Burst, and Backup triggers.</p></div>
           <div><strong>Modeled behavior</strong><p>Formation slots set initial ATK priority: Slot 1 uses Team Max +6%, Slot 2 +4%, Slot 3 +2%, and Slot 4 Team Max. This controls opening action order and highest-initial-ATK passive targeting; later battle buffs or debuffs can change effective ATK order. Active-skill levels use their configured multipliers and entries. Unit attributes follow the APK rule: STR &gt; SKL &gt; SPD &gt; STR, PSY/WIT counter each other, and DST counters all; advantage/disadvantage changes damage by ±20%.</p></div>
           <div><strong>Not yet exact</strong><p>The result now identifies partial and unreproducible passives instead of silently ignoring them. Named-status state machines, exact card-hand operations, encrypted runtime tie-breaking, account bonuses, and server-only timing remain approximations.</p></div>
+        </div>
+      </details>
+    </section>
+
+    <section id="damage-simulator-view" class="app-view damage-simulator-view" role="tabpanel" hidden>
+      <header class="simulator-header damage-header">
+        <div>
+          <p class="eyebrow">First-turn offense laboratory</p>
+          <h2>Damage Simulator</h2>
+          <p>Your team takes the opening turn and plays exactly three command cards. The enemy team never takes a turn.</p>
+        </div>
+        <span class="simulator-badge damage-badge">1 TURN · 3 CARDS</span>
+      </header>
+
+      <section class="damage-controls" aria-label="Damage simulation controls">
+        <label><span>Simulations</span><select id="damage-runs"><option value="100">100 - quick</option><option value="500" selected>500 - balanced</option><option value="1000">1,000 - precise</option></select></label>
+        <label><span>Target starting HP</span><select id="damage-target-hp"><option value="1" selected>100% HP</option><option value="0.75">75% HP</option><option value="0.5">50% HP</option></select></label>
+        <label><span>Target DEF</span><select id="damage-target-def"><option value="1" selected>100% DEF</option><option value="1.25">125% DEF</option><option value="1.5">150% DEF</option></select></label>
+        <label><span>Random seed</span><input id="damage-seed" type="number" step="1" value="5081"></label>
+        <button id="damage-populate" class="simulator-populate" type="button">Populate Teams</button>
+        <button id="damage-run" class="simulator-run damage-run" type="button">Calculate Damage</button>
+      </section>
+
+      <div class="simulator-options damage-options">
+        <label><input id="damage-kits" type="checkbox" checked><span>Apply skills, passives, Ability Spheres, Backup effects and enabled Max Talents</span></label>
+        <label class="simulator-max-investment"><input id="damage-max-investment" type="checkbox"><span>Max RC Cells, Force Talents, Scenes, Potentials, Tactics &amp; equipment</span></label>
+        <span><strong>OPENING ORDER:</strong> Slot 1 has the highest initial ATK priority, followed by Slots 2, 3 and 4. Only the top three available cards are played.</span>
+        <span id="damage-investment-detail" class="simulator-investment-detail" hidden><strong>MAX INVESTMENT PROXY</strong> 3.00x CP, ATK, DEF and HP for both teams.</span>
+      </div>
+
+      <div class="simulator-matchup damage-matchup">
+        <article class="simulator-team-panel team-a damage-team-panel">
+          <header><div><span>ATTACK TEAM · FIRST TURN</span><strong id="damage-left-cp">0 CP</strong></div><button type="button" data-damage-clear="left">Clear</button></header>
+          <div id="damage-left-preview" class="simulator-roster"></div>
+        </article>
+        <div class="simulator-vs damage-vs"><strong>3</strong><span>1<br><small>TURN</small></span><em>CARDS</em></div>
+        <article class="simulator-team-panel team-b damage-team-panel">
+          <header><div><span>TARGET TEAM · NO TURN</span><strong id="damage-right-cp">0 CP</strong></div><button type="button" data-damage-clear="right">Clear</button></header>
+          <div id="damage-right-preview" class="simulator-roster"></div>
+        </article>
+      </div>
+
+      <section id="damage-results" class="simulator-results damage-results" aria-live="polite">
+        <div class="simulator-empty"><strong>Build an opening-turn scenario</strong><p>Select five units on each side, then calculate how much damage the three-card opening can deal.</p></div>
+      </section>
+
+      <details class="simulator-method damage-method">
+        <summary>How to use the first-turn analysis</summary>
+        <div class="simulator-method-grid">
+          <div><strong>Wipe chance</strong><p>The chance that all four enemy On Field units are defeated before they can act. The enemy Backup is not deployed during this opening turn.</p></div>
+          <div><strong>Damage range</strong><p>P10, median and P90 expose low-roll, typical and high-roll outcomes instead of relying on one lucky critical sequence. Total damage includes hits absorbed by shields; Enemy HP Remaining shows the health actually left after shields and defensive triggers.</p></div>
+          <div><strong>Target controls</strong><p>Starting HP tests wounded targets and HP-threshold effects. DEF scaling lets you compare ordinary and fortified enemy builds.</p></div>
+          <div><strong>Important limitation</strong><p>Exact hand shuffles, server-only targeting, account bonuses and partially audited status mechanics remain estimates. The action log identifies the modeled command chain.</p></div>
         </div>
       </details>
     </section>

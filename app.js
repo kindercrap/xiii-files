@@ -27,6 +27,20 @@ const battleSimulatorState = {
   playbackToken: 0
 };
 
+const damageSimulatorState = {
+  teams: {
+    left: { slots: ["", "", "", "", ""], maxTalents: [false, false, false, false, false] },
+    right: { slots: ["", "", "", "", ""], maxTalents: [false, false, false, false, false] }
+  },
+  runs: 500,
+  seed: 5081,
+  targetHp: 1,
+  targetDef: 1,
+  includeKits: true,
+  maxInvestment: false,
+  result: null
+};
+
 const BATTLE_SIMULATOR_TEST_PRESET = {
   left: ["1102", "1150", "1116", "1169", "1170"],
   right: ["1168", "1160", "1162", "1144", "1166"]
@@ -56,7 +70,7 @@ const SIMULATOR_MAX_INVESTMENT_PROFILE = Object.freeze({
 
 const translations = {
   en: {
-    subtitle: "Tokyo Ghoul Awakening", archive: "Unit Archive", battle: "CP Battle", simulator: "Battle Simulator", builder: "Team Building", carnival: "Carnival Banner Simulator", potentialWheel: "Potential Wheel Simulator",
+    subtitle: "Tokyo Ghoul Awakening", archive: "Unit Archive", battle: "CP Battle", simulator: "Battle Simulator", damageSimulator: "Damage Simulator", builder: "Team Building", carnival: "Carnival Banner Simulator", potentialWheel: "Potential Wheel Simulator",
     localDatabase: "Local character database", rarity: "Rarity", faction: "Faction", sort: "Sort by", searchName: "Search by name",
     all: "All", ccg: "CCG (High & Low Rank)", anteiku: "Anteiku", noOrg: "No Org", defaultSort: "Default",
     cpHigh: "CP: highest to lowest", cpLow: "CP: lowest to highest", newest: "Release: newest first", oldest: "Release: oldest first",
@@ -70,7 +84,7 @@ const translations = {
     teamStrategy: "Team strategy & goal", teamStrategyPlaceholder: "Explain why this team works, its playstyle, and its goal...", shareTeam: "Share Team"
   },
   zh: {
-    subtitle: "东京喰种：觉醒", archive: "角色档案", battle: "战力对决", builder: "队伍编成", potentialWheel: "潜能转盘模拟器",
+    subtitle: "东京喰种：觉醒", archive: "角色档案", battle: "战力对决", simulator: "战斗模拟器", damageSimulator: "伤害模拟器", builder: "队伍编成", carnival: "嘉年华招募模拟器", potentialWheel: "潜能转盘模拟器",
     localDatabase: "本地角色数据库", rarity: "稀有度", faction: "阵营", sort: "排序", searchName: "按名称搜索",
     all: "全部", ccg: "CCG（高阶与低阶）", anteiku: "安定区", noOrg: "无所属", defaultSort: "默认",
     cpHigh: "战力：从高到低", cpLow: "战力：从低到高", newest: "发布日期：最新优先", oldest: "发布日期：最早优先",
@@ -166,6 +180,7 @@ async function loadCatalog() {
     render();
     renderTeamBuilder();
     initializeBattleSimulator();
+    initializeDamageSimulator();
     initializeCarnival();
     applyLanguage();
   } catch (error) {
@@ -185,6 +200,7 @@ function applyLanguage() {
   document.querySelector(".header-note").textContent = t("localDatabase");
   document.querySelector('[data-view="archive"]').textContent = t("archive");
   document.querySelector('[data-view="simulator"]').textContent = t("simulator");
+  document.querySelector('[data-view="damage-simulator"]').textContent = t("damageSimulator");
   document.querySelector('[data-view="builder"]').textContent = t("builder");
   document.querySelector('[data-view="carnival"]').textContent = t("carnival");
   document.querySelector('[data-view="potential-wheel"]').textContent = t("potentialWheel");
@@ -573,6 +589,8 @@ function refreshBattlePicker() {
     battlePickerResults.innerHTML = builderPickerResultsMarkup(activeBattlePicker.stage, activeBattlePicker.role, activeBattlePicker.slot, faction, search);
   } else if (activeBattlePicker.context === "simulator") {
     battlePickerResults.innerHTML = simulatorPickerResultsMarkup(activeBattlePicker.side, activeBattlePicker.slot, faction, search);
+  } else if (activeBattlePicker.context === "damage") {
+    battlePickerResults.innerHTML = damagePickerResultsMarkup(activeBattlePicker.side, activeBattlePicker.slot, faction, search);
   } else {
     battlePickerResults.innerHTML = pickerResultsMarkup(activeBattlePicker.side, activeBattlePicker.slot, activeBattlePicker.role, faction, search);
   }
@@ -656,6 +674,7 @@ function renderBattle() {
 function switchView(view) {
   document.querySelector("#archive-view").hidden = view !== "archive";
   document.querySelector("#battle-simulator-view").hidden = view !== "simulator";
+  document.querySelector("#damage-simulator-view").hidden = view !== "damage-simulator";
   document.querySelector("#team-builder-view").hidden = view !== "builder";
   document.querySelector("#carnival-view").hidden = view !== "carnival";
   document.querySelector("#potential-wheel-view").hidden = view !== "potential-wheel";
@@ -665,6 +684,7 @@ function switchView(view) {
     tab.setAttribute("aria-selected", String(active));
   });
   if (view === "simulator") renderBattleSimulatorSetup();
+  if (view === "damage-simulator") renderDamageSimulatorSetup();
 }
 
 function simulatorSources() {
@@ -2026,6 +2046,7 @@ function simulatorUseActiveSkill(attacker, allies, enemies, random, log, round, 
     shieldedTarget.shield += simulatorEffectiveMaxHp(shieldedTarget) * Math.min(0.6, spec.shield);
   }
   if (skillLogEntry) Object.assign(skillLogEntry, {
+    damage: total, healing: healedAmount,
     targetIds: targets.map(target => target.id), defeatedIds: defeated.map(target => target.id),
     healedId: healedAmount > 0 ? healedTarget?.id : "", shieldedId: shieldedTarget?.id || "", controlledIds: controlled.map(target => target.id),
     reason: (triggered
@@ -2037,7 +2058,7 @@ function simulatorUseActiveSkill(attacker, allies, enemies, random, log, round, 
   if (profile.pursuit > 0 && simulatorLiving(enemies).length) {
     const target = simulatorTarget(enemies, random);
     const pursuitResult = simulatorDealDamage(attacker, target, profile.pursuit, random, { ignoreDef: spec.ignoreDef });
-    if (log) log.push({ round, side: allies.side, actorId: attacker.id, kind: "follow-up", actionType: "Follow-up Attack", targetIds: [target.id], defeatedIds: pursuitResult.defeated ? [target.id] : [], text: `${attacker.name} follows up for ${formatNumber(pursuitResult.damage)} damage.` });
+    if (log) log.push({ round, side: allies.side, actorId: attacker.id, kind: "follow-up", actionType: "Follow-up Attack", damage: pursuitResult.damage, targetIds: [target.id], defeatedIds: pursuitResult.defeated ? [target.id] : [], text: `${attacker.name} follows up for ${formatNumber(pursuitResult.damage)} damage.` });
   }
   context.offensive = total > 0 && targets.length > 0;
   simulatorRecordActiveSkill(allies, round, attacker, level, context.offensive, options.triggeredBy?.id);
@@ -2244,14 +2265,17 @@ function simulatorInvestmentMultiplier() {
   return battleSimulatorState.maxInvestment ? SIMULATOR_MAX_INVESTMENT_PROFILE.multiplier : 1;
 }
 
-function simulatorCombatPower(id) {
-  return Math.round(maxCombatPower(id) * simulatorInvestmentMultiplier());
+function simulatorCombatPowerAt(id, multiplier = simulatorInvestmentMultiplier()) {
+  return Math.round(maxCombatPower(id) * multiplier);
 }
 
-function simulatorStatSnapshot(id) {
+function simulatorCombatPower(id) {
+  return simulatorCombatPowerAt(id);
+}
+
+function simulatorStatSnapshot(id, multiplier = simulatorInvestmentMultiplier()) {
   const snapshot = state.combatPower[String(id)]?.upgraded;
   if (!snapshot) return null;
-  const multiplier = simulatorInvestmentMultiplier();
   return {
     atk: Number(snapshot.atk) * multiplier,
     def: Number(snapshot.def) * multiplier,
@@ -2351,9 +2375,9 @@ function openSimulatorPicker(side, slot) {
   document.querySelector("#battle-picker-search").focus();
 }
 
-function makeSimulatorCombatant(id, assistantId, slot, includeKits, maxTalents = false) {
+function makeSimulatorCombatant(id, assistantId, slot, includeKits, maxTalents = false, investmentMultiplier = simulatorInvestmentMultiplier()) {
   const unit = simulatorUnit(id);
-  const snapshot = simulatorStatSnapshot(id);
+  const snapshot = simulatorStatSnapshot(id, investmentMultiplier);
   if (!unit || !snapshot) return null;
   const profile = includeKits ? simulatorSkillProfile(unit, maxTalents) : {
     levels: [1.2, 1.7, 2.5], cards: [], passiveRules: [], aoe: false, ignoreDef: false, doubleCrit: false, pursuit: 0, heal: 0, shield: 0,
@@ -2371,12 +2395,14 @@ function makeSimulatorCombatant(id, assistantId, slot, includeKits, maxTalents =
 }
 
 function simulatorBuildTeam(source, side, includeKits) {
-  const members = source.ids.map((id, index) => makeSimulatorCombatant(id, "", index, includeKits, Boolean(source.maxTalents?.[index]))).filter(Boolean);
+  const investmentMultiplier = Number(source.investmentMultiplier) || simulatorInvestmentMultiplier();
+  const members = source.ids.map((id, index) => makeSimulatorCombatant(id, "", index, includeKits, Boolean(source.maxTalents?.[index]), investmentMultiplier)).filter(Boolean);
   members.forEach(member => { member.side = side; });
   const active = members.filter(member => member.slot < 4);
   const bench = members.filter(member => member.slot === 4);
   const all = [...active, ...bench];
-  const team = { side, name: source.name, active, bench, all, cp: simulatorTeamCp(source).total, backupPending: false, backupReadyRound: 0, backupSlot: -1 };
+  const teamCp = source.ids.reduce((sum, id) => sum + simulatorCombatPowerAt(id, investmentMultiplier), 0);
+  const team = { side, name: source.name, active, bench, all, cp: teamCp, backupPending: false, backupReadyRound: 0, backupSlot: -1 };
   if (includeKits) {
     simulatorApplyStaticPassives(team);
     const backupEffectProviders = all.filter(provider => provider.profile.effectiveInBackup);
@@ -2883,6 +2909,297 @@ function initializeBattleSimulator() {
   document.querySelector("#simulator-max-investment").checked = battleSimulatorState.maxInvestment;
   document.querySelector("#simulator-investment-detail").hidden = !battleSimulatorState.maxInvestment;
   renderBattleSimulatorSetup();
+}
+
+function damageInvestmentMultiplier() {
+  return damageSimulatorState.maxInvestment ? SIMULATOR_MAX_INVESTMENT_PROFILE.multiplier : 1;
+}
+
+function damageSourceTeam(side) {
+  return {
+    name: side === "left" ? "Attack Team" : "Target Team",
+    ids: [...damageSimulatorState.teams[side].slots],
+    maxTalents: [...damageSimulatorState.teams[side].maxTalents],
+    assistants: ["", "", "", "", ""],
+    investmentMultiplier: damageInvestmentMultiplier()
+  };
+}
+
+function damageTeamCp(side) {
+  return damageSimulatorState.teams[side].slots.reduce((sum, id) => sum + simulatorCombatPowerAt(id, damageInvestmentMultiplier()), 0);
+}
+
+function damageRosterMarkup(side) {
+  const team = damageSimulatorState.teams[side];
+  const teamName = side === "left" ? "Attack Team" : "Target Team";
+  return team.slots.map((id, index) => {
+    const unit = simulatorUnit(id);
+    if (!unit) return `<div class="simulator-slot"><button class="simulator-unit empty${index === 4 ? " backup-slot" : ""}" type="button" data-damage-side="${side}" data-damage-slot="${index}" aria-label="Choose ${teamName} ${index === 4 ? "Backup Slot" : `On Field slot ${index + 1}`}"><span>${index === 4 ? "BACKUP SLOT" : `ON FIELD ${index + 1}`}</span><b>+</b><strong>${index === 4 ? "Select Backup" : "Select unit"}</strong></button></div>`;
+    const maxTalents = Boolean(team.maxTalents[index]);
+    return `<div class="simulator-slot${maxTalents ? " talents-active" : ""}"><button class="simulator-unit filled" type="button" data-damage-side="${side}" data-damage-slot="${index}" aria-label="Change ${teamName} slot ${index + 1}, ${escapeHtml(unit.name)}">
+      <span>${index === 4 ? "BACKUP SLOT" : `ON FIELD ${index + 1}`}</span>
+      <img src="${escapeHtml(unit.image)}" alt="">
+      <strong>${escapeHtml(simulatorUnitDisplayName(unit))}</strong>
+      <small>${index === 4 ? "Backup effects only · does not deploy" : escapeHtml(unit.rarity)}</small>
+      <i class="simulator-atk-priority">${index === 4 ? "BACKUP PASSIVES" : `CARD PRIORITY #${index + 1}`}</i>
+      <em>${formatNumber(simulatorCombatPowerAt(unit.id, damageInvestmentMultiplier()))}</em>
+    </button><label class="simulator-max-talents"><input type="checkbox" data-damage-talents-side="${side}" data-damage-talents-slot="${index}"${maxTalents ? " checked" : ""}><span>Max Talents</span></label></div>`;
+  }).join("");
+}
+
+function renderDamageSimulatorSetup() {
+  if (!document.querySelector("#damage-simulator-view")) return;
+  document.querySelector("#damage-left-preview").innerHTML = damageRosterMarkup("left");
+  document.querySelector("#damage-right-preview").innerHTML = damageRosterMarkup("right");
+  document.querySelector("#damage-left-cp").textContent = `${formatNumber(damageTeamCp("left"))} CP`;
+  document.querySelector("#damage-right-cp").textContent = `${formatNumber(damageTeamCp("right"))} CP`;
+}
+
+function damagePickerResultsMarkup(side, slotIndex, faction = "all", search = "") {
+  const team = damageSimulatorState.teams[side];
+  const used = new Set(team.slots.filter(Boolean).map(String));
+  const selectedId = String(team.slots[slotIndex] || "");
+  const units = battlePool(faction, search).filter(unit => !used.has(String(unit.id)) || String(unit.id) === selectedId);
+  if (!units.length) return `<p class="picker-empty">${t("noMatches")}</p>`;
+  return units.map(unit => {
+    const id = String(unit.id);
+    return `<button class="picker-unit${id === selectedId ? " selected" : ""}" type="button" data-unit-id="${escapeHtml(id)}">
+      <img src="${escapeHtml(unit.image)}" alt="" loading="lazy">
+      <span><strong>${escapeHtml(simulatorUnitDisplayName(unit))}</strong><small>${escapeHtml(unit.faction)} · ${escapeHtml(unit.rarity)}</small></span>
+      <b>${formatNumber(simulatorCombatPowerAt(id, damageInvestmentMultiplier()))} CP</b>
+    </button>`;
+  }).join("");
+}
+
+function openDamagePicker(side, slot) {
+  activeBattlePicker = { context: "damage", side, slot, role: "main" };
+  const teamName = side === "left" ? "Attack Team" : "Target Team";
+  document.querySelector("#battle-picker-title").textContent = `${teamName} · ${slot === 4 ? "Backup Slot" : `On Field ${slot + 1}`}`;
+  document.querySelector(".battle-picker-heading .eyebrow").textContent = "First-turn damage unit pool";
+  document.querySelector("#battle-picker-search").value = "";
+  document.querySelector("#battle-picker-faction").value = "all";
+  document.querySelector("#battle-picker-clear").hidden = !damageSimulatorState.teams[side].slots[slot];
+  refreshBattlePicker();
+  battlePickerModal.showModal();
+  document.querySelector("#battle-picker-search").focus();
+}
+
+function simulatorDamageTurn(leftSource, rightSource, seed, includeKits, captureLog = false) {
+  const random = simulatorRandom(seed);
+  const left = simulatorBuildTeam(leftSource, "A", includeKits);
+  const right = simulatorBuildTeam(rightSource, "B", includeKits);
+  const log = captureLog ? [] : null;
+  right.all.forEach(member => {
+    member.def *= damageSimulatorState.targetDef;
+    member.baseDef = member.def;
+  });
+  if (includeKits) {
+    simulatorOpeningPassiveLog(left, log);
+    simulatorOpeningPassiveLog(right, log);
+    simulatorFirePassives("battle-start", left, right, { sourceIsCard: false, triggerDepth: 0 }, random, log, 0);
+    simulatorFirePassives("battle-start", right, left, { sourceIsCard: false, triggerDepth: 0 }, random, log, 0);
+  }
+  right.active.forEach(member => {
+    member.hp = Math.max(1, simulatorEffectiveMaxHp(member) * damageSimulatorState.targetHp);
+  });
+  const targetStartHp = right.active.reduce((sum, member) => sum + member.hp, 0);
+  if (includeKits) simulatorFirePassives("turn-start", left, right, { sourceIsCard: false, triggerDepth: 0 }, random, log, 1);
+  const actors = [...simulatorLiving(left)]
+    .sort((a, b) => simulatorEffectiveAtk(b) - simulatorEffectiveAtk(a) || random() - 0.5)
+    .slice(0, 3);
+  for (const actor of actors) {
+    if (!simulatorLiving(right).length) break;
+    simulatorAct(actor, left, right, random, log, 1);
+  }
+  if (includeKits) simulatorFirePassives("turn-end", left, right, { sourceIsCard: false, triggerDepth: 0 }, random, log, 1);
+  const targetRemainingHp = right.active.reduce((sum, member) => sum + Math.max(0, member.hp), 0);
+  const targetEndMaxHp = right.active.reduce((sum, member) => sum + simulatorEffectiveMaxHp(member), 0);
+  const unitStats = team => team.all.map(member => ({
+    id: member.id, slot: member.slot, name: member.name, image: member.unit.image,
+    damage: member.damage, healing: member.healing, damageTaken: member.damageTaken,
+    survived: member.alive, hp: member.hp, maxHp: member.maxHp, kills: member.kills
+  }));
+  return {
+    totalDamage: left.all.reduce((sum, member) => sum + member.damage, 0),
+    kills: right.active.filter(member => !member.alive).length,
+    wipe: right.active.length > 0 && right.active.every(member => !member.alive),
+    targetStartHp, targetRemainingHp, targetEndMaxHp,
+    leftUnits: unitStats(left), rightUnits: unitStats(right),
+    log: log || []
+  };
+}
+
+function damagePercentile(sorted, percentile) {
+  if (!sorted.length) return 0;
+  const index = Math.max(0, Math.min(sorted.length - 1, Math.round((sorted.length - 1) * percentile)));
+  return sorted[index];
+}
+
+function damageCommandChains(log) {
+  const chains = [];
+  let current = null;
+  log.filter(entry => entry.side === "A" && entry.round === 1).forEach(entry => {
+    if (entry.cardAction) {
+      current = { actorId: entry.actorId, level: Number(entry.level) || 0, damage: 0, actions: [] };
+      chains.push(current);
+    }
+    if (!current) return;
+    if (["attack", "triggered", "follow-up", "control"].includes(entry.kind)) current.actions.push(entry);
+    current.damage += Number(entry.damage) || 0;
+  });
+  return chains.slice(0, 3);
+}
+
+function damageVerdict(result) {
+  if (result.wipeChance >= 75) return { label: "WIPE-READY OPENER", tone: "excellent", text: "This opening has a strong chance to remove the entire enemy field before retaliation." };
+  if (result.wipeChance >= 35 || result.averageKills >= 3) return { label: "HIGH KILL PRESSURE", tone: "strong", text: "The opener usually removes most of the enemy field, but surviving threats remain possible." };
+  if (result.averageKills >= 1.5) return { label: "PARTIAL BREAKTHROUGH", tone: "medium", text: "The opener creates an advantage but is not yet a reliable first-turn wipe." };
+  return { label: "LOW WIPE PRESSURE", tone: "weak", text: "This setup is unlikely to decide the fight during the opening turn." };
+}
+
+function renderDamageCommandCards(sample) {
+  const chains = damageCommandChains(sample.log);
+  return Array.from({ length: 3 }, (_, index) => {
+    const chain = chains[index];
+    if (!chain) return `<article class="damage-command-card empty"><span>CARD ${index + 1}</span><strong>Not played</strong></article>`;
+    const unit = simulatorUnit(chain.actorId);
+    const actionTags = chain.actions.slice(0, 5).map(action => `<em class="simulator-action-tag action-${escapeHtml(action.kind)}">${escapeHtml(action.actionType || action.kind)}</em>`).join("");
+    return `<article class="damage-command-card">
+      <span>CARD ${index + 1} · Lv.${chain.level || "-"}</span>
+      <div><img src="${escapeHtml(unit?.image || "")}" alt=""><section><strong>${escapeHtml(simulatorUnitDisplayName(unit))}</strong><b>${formatNumber(Math.round(chain.damage))} chain damage</b></section></div>
+      <footer>${actionTags || "<small>No offensive action</small>"}</footer>
+    </article>`;
+  }).join("");
+}
+
+function renderDamageUnitContributions(units, totalDamage) {
+  return units.slice(0, 5).map(unit => {
+    const share = totalDamage > 0 ? unit.damage / totalDamage * 100 : 0;
+    return `<article class="damage-unit-row"><img src="${escapeHtml(unit.image)}" alt=""><span><strong>${escapeHtml(unit.name)}</strong><small>${unit.slot === 4 ? "BACKUP" : `SLOT ${unit.slot + 1}`} · ${share.toFixed(1)}% of team damage</small></span><div><b>${formatNumber(Math.round(unit.damage))}</b><i><em style="width:${Math.min(100, share)}%"></em></i></div></article>`;
+  }).join("");
+}
+
+function renderDamageResults() {
+  const result = damageSimulatorState.result;
+  if (!result) return;
+  const verdict = damageVerdict(result);
+  const killBars = [1, 2, 3, 4].map(kills => {
+    const chance = result.killChances[kills] || 0;
+    return `<div><span>Defeat ${kills}${kills === 4 ? " · FIELD WIPE" : "+ enemies"}</span><strong>${chance.toFixed(1)}%</strong><i><em style="width:${chance}%"></em></i></div>`;
+  }).join("");
+  document.querySelector("#damage-results").innerHTML = `
+    <section class="damage-result-board tone-${verdict.tone}">
+      <header><div><span>FIRST-TURN DAMAGE RESULT</span><h3>${verdict.label}</h3><p>${escapeHtml(verdict.text)}</p></div><strong>${result.wipeChance.toFixed(1)}%<small>FIELD WIPE</small></strong></header>
+      <div class="damage-metric-grid">
+        <div><span>Average total damage</span><strong>${formatNumber(Math.round(result.averageDamage))}</strong><small>${result.averageDamagePercent.toFixed(1)}% of starting HP · includes shield absorption</small></div>
+        <div><span>Median damage</span><strong>${formatNumber(Math.round(result.p50))}</strong><small>P10 ${formatNumber(Math.round(result.p10))} · P90 ${formatNumber(Math.round(result.p90))}</small></div>
+        <div><span>Average kills</span><strong>${result.averageKills.toFixed(2)} / 4</strong><small>Enemy Backup does not deploy</small></div>
+        <div><span>Enemy HP remaining</span><strong>${formatNumber(Math.round(result.averageRemainingHp))}</strong><small>${result.averageRemainingPercent.toFixed(1)}% of final Max HP</small></div>
+      </div>
+      <div class="damage-analysis-grid">
+        <section class="damage-kill-panel"><header><span>KILL PROBABILITY</span><strong>${damageSimulatorState.runs.toLocaleString()} runs</strong></header>${killBars}</section>
+        <section class="damage-scenario-panel"><header>SCENARIO</header><p><span>Opening cards</span><strong>Exactly 3</strong></p><p><span>Target starting HP</span><strong>${Math.round(damageSimulatorState.targetHp * 100)}%</strong></p><p><span>Target DEF</span><strong>${Math.round(damageSimulatorState.targetDef * 100)}%</strong></p><p><span>Enemy actions</span><strong>None</strong></p><p><span>Investment</span><strong>${damageSimulatorState.maxInvestment ? "Max proxy" : "Stored S00"}</strong></p></section>
+      </div>
+      <section class="damage-command-section"><header><span>SAMPLE THREE-CARD COMMAND CHAIN</span><strong>Seed ${damageSimulatorState.seed}</strong></header><div class="damage-command-grid">${renderDamageCommandCards(result.sample)}</div></section>
+      <section class="damage-contribution-panel"><header><span>AVERAGE DAMAGE CONTRIBUTION</span><strong>Attack Team</strong></header>${renderDamageUnitContributions(result.leftUnits, result.averageDamage)}</section>
+      <details class="simulator-sample-log"><summary>View first-turn action log, triggers, targets and Auto AI reasons</summary><div>${result.sample.log.slice(0, 160).map(simulatorLogEntryMarkup).join("")}</div></details>
+    </section>`;
+}
+
+function executeDamageSimulator() {
+  const leftSource = damageSourceTeam("left");
+  const rightSource = damageSourceTeam("right");
+  const damages = [];
+  const killCounts = [0, 0, 0, 0, 0];
+  const leftUnits = leftSource.ids.map((id, slot) => ({ id: String(id), slot, name: simulatorUnitDisplayName(simulatorUnit(id)), image: simulatorUnit(id)?.image || "", damage: 0, healing: 0, kills: 0 }));
+  const rightUnits = rightSource.ids.map((id, slot) => ({ id: String(id), slot, name: simulatorUnitDisplayName(simulatorUnit(id)), image: simulatorUnit(id)?.image || "", damageTaken: 0, hp: 0, maxHp: 0 }));
+  let sample = null;
+  let totalKills = 0;
+  let totalRemainingHp = 0;
+  let totalStartHp = 0;
+  let totalEndMaxHp = 0;
+  for (let index = 0; index < damageSimulatorState.runs; index++) {
+    const run = simulatorDamageTurn(leftSource, rightSource, damageSimulatorState.seed + index * 7919, damageSimulatorState.includeKits, index === 0);
+    if (!sample) sample = run;
+    damages.push(run.totalDamage);
+    killCounts[Math.max(0, Math.min(4, run.kills))]++;
+    totalKills += run.kills;
+    totalRemainingHp += run.targetRemainingHp;
+    totalStartHp += run.targetStartHp;
+    totalEndMaxHp += run.targetEndMaxHp;
+    run.leftUnits.forEach((unit, unitIndex) => {
+      leftUnits[unitIndex].damage += unit.damage;
+      leftUnits[unitIndex].healing += unit.healing;
+      leftUnits[unitIndex].kills += unit.kills;
+    });
+    run.rightUnits.forEach((unit, unitIndex) => {
+      rightUnits[unitIndex].damageTaken += unit.damageTaken;
+      rightUnits[unitIndex].hp += unit.hp;
+      rightUnits[unitIndex].maxHp += unit.maxHp;
+    });
+  }
+  const sorted = [...damages].sort((a, b) => a - b);
+  const averageDamage = damages.reduce((sum, value) => sum + value, 0) / damageSimulatorState.runs;
+  const averageStartHp = totalStartHp / damageSimulatorState.runs;
+  const averageRemainingHp = totalRemainingHp / damageSimulatorState.runs;
+  const averageEndMaxHp = totalEndMaxHp / damageSimulatorState.runs;
+  const killChances = {};
+  [1, 2, 3, 4].forEach(threshold => {
+    killChances[threshold] = killCounts.slice(threshold).reduce((sum, value) => sum + value, 0) / damageSimulatorState.runs * 100;
+  });
+  leftUnits.forEach(unit => { unit.damage /= damageSimulatorState.runs; unit.healing /= damageSimulatorState.runs; unit.kills /= damageSimulatorState.runs; });
+  rightUnits.forEach(unit => { unit.damageTaken /= damageSimulatorState.runs; unit.hp /= damageSimulatorState.runs; unit.maxHp /= damageSimulatorState.runs; });
+  damageSimulatorState.result = {
+    sample, leftSource, rightSource, leftUnits, rightUnits, killChances,
+    averageDamage, p10: damagePercentile(sorted, 0.1), p50: damagePercentile(sorted, 0.5), p90: damagePercentile(sorted, 0.9),
+    averageKills: totalKills / damageSimulatorState.runs,
+    wipeChance: killChances[4], averageStartHp, averageRemainingHp, averageEndMaxHp,
+    averageDamagePercent: averageStartHp > 0 ? averageDamage / averageStartHp * 100 : 0,
+    averageRemainingPercent: averageEndMaxHp > 0 ? averageRemainingHp / averageEndMaxHp * 100 : 0
+  };
+  renderDamageResults();
+  const button = document.querySelector("#damage-run");
+  button.disabled = false;
+  button.textContent = "Calculate Damage";
+  document.querySelector("#damage-results").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function runDamageSimulator() {
+  const left = damageSimulatorState.teams.left.slots;
+  const right = damageSimulatorState.teams.right.slots;
+  const missingLeft = left.filter(Boolean).length < 5;
+  const missingRight = right.filter(Boolean).length < 5;
+  if (missingLeft || missingRight) {
+    document.querySelector("#damage-results").innerHTML = `<div class="simulator-empty warning"><strong>Complete both five-unit line-ups</strong><p>Four On Field units and one Backup are required on each side. The Backup contributes eligible passive effects but does not deploy during this turn.</p></div>`;
+    return;
+  }
+  const button = document.querySelector("#damage-run");
+  button.disabled = true;
+  button.textContent = "Calculating...";
+  document.querySelector("#damage-results").innerHTML = `<div class="damage-calculating"><strong>CALCULATING OPENING TURN</strong><span>Running ${damageSimulatorState.runs.toLocaleString()} three-card sequences...</span><i></i></div>`;
+  document.querySelector("#damage-results").scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(executeDamageSimulator, 120);
+}
+
+function populateDamageSimulatorTeams() {
+  damageSimulatorState.teams.left.slots.splice(0, 5, ...BATTLE_SIMULATOR_TEST_PRESET.left);
+  damageSimulatorState.teams.right.slots.splice(0, 5, ...BATTLE_SIMULATOR_TEST_PRESET.right);
+  damageSimulatorState.teams.left.maxTalents.fill(false);
+  damageSimulatorState.teams.right.maxTalents.fill(false);
+  damageSimulatorState.result = null;
+  renderDamageSimulatorSetup();
+  document.querySelector("#damage-results").innerHTML = `<div class="simulator-empty updated"><strong>Damage test teams populated</strong><p>The opening-turn preset is ready. Adjust target HP or DEF, then calculate damage.</p></div>`;
+}
+
+function initializeDamageSimulator() {
+  document.querySelector("#damage-runs").value = String(damageSimulatorState.runs);
+  document.querySelector("#damage-seed").value = String(damageSimulatorState.seed);
+  document.querySelector("#damage-target-hp").value = String(damageSimulatorState.targetHp);
+  document.querySelector("#damage-target-def").value = String(damageSimulatorState.targetDef);
+  document.querySelector("#damage-kits").checked = damageSimulatorState.includeKits;
+  document.querySelector("#damage-max-investment").checked = damageSimulatorState.maxInvestment;
+  document.querySelector("#damage-investment-detail").hidden = !damageSimulatorState.maxInvestment;
+  renderDamageSimulatorSetup();
 }
 
 /* Legacy single-banner simulator retained temporarily for comparison.
@@ -3889,6 +4206,62 @@ document.querySelector("#battle-simulator-view").addEventListener("click", event
     renderBattleSimulatorSetup();
   }
 });
+document.querySelector("#damage-runs").addEventListener("change", event => {
+  damageSimulatorState.runs = Math.max(100, Math.min(1000, Number(event.target.value) || 500));
+});
+document.querySelector("#damage-seed").addEventListener("change", event => {
+  damageSimulatorState.seed = Math.floor(Number(event.target.value) || 5081);
+  event.target.value = String(damageSimulatorState.seed);
+});
+document.querySelector("#damage-target-hp").addEventListener("change", event => {
+  damageSimulatorState.targetHp = Math.max(0.5, Math.min(1, Number(event.target.value) || 1));
+  damageSimulatorState.result = null;
+});
+document.querySelector("#damage-target-def").addEventListener("change", event => {
+  damageSimulatorState.targetDef = Math.max(1, Math.min(1.5, Number(event.target.value) || 1));
+  damageSimulatorState.result = null;
+});
+document.querySelector("#damage-kits").addEventListener("change", event => {
+  damageSimulatorState.includeKits = event.target.checked;
+  damageSimulatorState.result = null;
+});
+document.querySelector("#damage-max-investment").addEventListener("change", event => {
+  damageSimulatorState.maxInvestment = event.target.checked;
+  damageSimulatorState.result = null;
+  document.querySelector("#damage-investment-detail").hidden = !damageSimulatorState.maxInvestment;
+  document.querySelector("#damage-results").innerHTML = damageSimulatorState.maxInvestment
+    ? `<div class="simulator-empty updated"><strong>Max investment scenario enabled</strong><p>Both teams receive the same 3.00x core-stat proxy. Unit-specific Max Talents remain controlled per slot.</p></div>`
+    : `<div class="simulator-empty updated"><strong>Stored S00 stats restored</strong><p>The damage test is using the direct S00 stat snapshots.</p></div>`;
+  renderDamageSimulatorSetup();
+});
+document.querySelector("#damage-run").addEventListener("click", runDamageSimulator);
+document.querySelector("#damage-populate").addEventListener("click", populateDamageSimulatorTeams);
+document.querySelector("#damage-simulator-view").addEventListener("change", event => {
+  const input = event.target.closest("[data-damage-talents-side][data-damage-talents-slot]");
+  if (!input) return;
+  const side = input.dataset.damageTalentsSide;
+  const slot = Number(input.dataset.damageTalentsSlot);
+  damageSimulatorState.teams[side].maxTalents[slot] = input.checked;
+  damageSimulatorState.result = null;
+  document.querySelector("#damage-results").innerHTML = `<div class="simulator-empty updated"><strong>Max Talents ${input.checked ? "enabled" : "disabled"}</strong><p>${input.checked ? "All three Skill Up tiers will be applied to this unit." : "This unit will use its base S00 skill effects."}</p></div>`;
+  renderDamageSimulatorSetup();
+});
+document.querySelector("#damage-simulator-view").addEventListener("click", event => {
+  const slot = event.target.closest("[data-damage-side][data-damage-slot]");
+  if (slot) {
+    openDamagePicker(slot.dataset.damageSide, Number(slot.dataset.damageSlot));
+    return;
+  }
+  const clear = event.target.closest("[data-damage-clear]");
+  if (clear) {
+    const side = clear.dataset.damageClear;
+    damageSimulatorState.teams[side].slots.fill("");
+    damageSimulatorState.teams[side].maxTalents.fill(false);
+    damageSimulatorState.result = null;
+    document.querySelector("#damage-results").innerHTML = `<div class="simulator-empty"><strong>${side === "left" ? "Attack" : "Target"} team cleared</strong><p>Select four On Field units and one Backup.</p></div>`;
+    renderDamageSimulatorSetup();
+  }
+});
 document.querySelector("#battle-simulator-view").addEventListener("dragstart", event => {
   const slot = event.target.closest(".simulator-unit.filled[data-simulator-side][data-simulator-slot]");
   if (!slot) return;
@@ -4101,6 +4474,11 @@ battlePickerResults.addEventListener("click", event => {
     battleSimulatorState.teams[activeBattlePicker.side].maxTalents[activeBattlePicker.slot] = false;
     battleSimulatorState.result = null;
     renderBattleSimulatorSetup();
+  } else if (activeBattlePicker.context === "damage") {
+    damageSimulatorState.teams[activeBattlePicker.side].slots[activeBattlePicker.slot] = button.dataset.unitId;
+    damageSimulatorState.teams[activeBattlePicker.side].maxTalents[activeBattlePicker.slot] = false;
+    damageSimulatorState.result = null;
+    renderDamageSimulatorSetup();
   } else {
     const target = activeBattlePicker.role === "assistant" ? state.battle[activeBattlePicker.side].assistants : state.battle[activeBattlePicker.side].slots;
     target[activeBattlePicker.slot] = button.dataset.unitId;
@@ -4121,6 +4499,11 @@ document.querySelector("#battle-picker-clear").addEventListener("click", () => {
     battleSimulatorState.teams[activeBattlePicker.side].maxTalents[activeBattlePicker.slot] = false;
     battleSimulatorState.result = null;
     renderBattleSimulatorSetup();
+  } else if (activeBattlePicker.context === "damage") {
+    damageSimulatorState.teams[activeBattlePicker.side].slots[activeBattlePicker.slot] = "";
+    damageSimulatorState.teams[activeBattlePicker.side].maxTalents[activeBattlePicker.slot] = false;
+    damageSimulatorState.result = null;
+    renderDamageSimulatorSetup();
   } else {
     const target = activeBattlePicker.role === "assistant" ? state.battle[activeBattlePicker.side].assistants : state.battle[activeBattlePicker.side].slots;
     target[activeBattlePicker.slot] = "";
