@@ -41,6 +41,23 @@ const damageSimulatorState = {
   result: null
 };
 
+const forceTalentState = {
+  data: null,
+  active: new Set(),
+  baseline: new Set(),
+  selected: "",
+};
+
+const sceneSimulatorState = {
+  data: null,
+  levels: {},
+  category: "all-scenes",
+  query: "",
+  sort: "max-cp",
+  teamSize: 5,
+  activeId: ""
+};
+
 const BATTLE_SIMULATOR_TEST_PRESET = {
   left: ["1102", "1150", "1116", "1169", "1170"],
   right: ["1168", "1160", "1162", "1144", "1166"]
@@ -70,7 +87,7 @@ const SIMULATOR_MAX_INVESTMENT_PROFILE = Object.freeze({
 
 const translations = {
   en: {
-    subtitle: "Tokyo Ghoul Awakening", archive: "Unit Archive", battle: "CP Battle", simulator: "Battle Simulator", damageSimulator: "Damage Simulator", builder: "Team Building", carnival: "Carnival Banner Simulator", potentialWheel: "Potential Wheel Simulator",
+    subtitle: "Tokyo Ghoul Awakening", archive: "Unit Archive", battle: "CP Battle", simulator: "Battle Simulator", damageSimulator: "Damage Simulator", builder: "Team Building", forceTalent: "Force Talent Simulator", sceneSimulator: "Scene Simulator", carnival: "Carnival Banner Simulator", potentialWheel: "Potential Wheel Simulator",
     localDatabase: "Local character database", rarity: "Rarity", faction: "Faction", sort: "Sort by", searchName: "Search by name",
     all: "All", ccg: "CCG (High & Low Rank)", anteiku: "Anteiku", noOrg: "No Org", defaultSort: "Default",
     cpHigh: "CP: highest to lowest", cpLow: "CP: lowest to highest", newest: "Release: newest first", oldest: "Release: oldest first",
@@ -84,6 +101,8 @@ const translations = {
     teamStrategy: "Team strategy & goal", teamStrategyPlaceholder: "Explain why this team works, its playstyle, and its goal...", shareTeam: "Share Team"
   },
   zh: {
+    forceTalent: "CCG Force Talent Simulator",
+    sceneSimulator: "Scene Simulator",
     subtitle: "东京喰种：觉醒", archive: "角色档案", battle: "战力对决", simulator: "战斗模拟器", damageSimulator: "伤害模拟器", builder: "队伍编成", carnival: "嘉年华招募模拟器", potentialWheel: "潜能转盘模拟器",
     localDatabase: "本地角色数据库", rarity: "稀有度", faction: "阵营", sort: "排序", searchName: "按名称搜索",
     all: "全部", ccg: "CCG（高阶与低阶）", anteiku: "安定区", noOrg: "无所属", defaultSort: "默认",
@@ -202,6 +221,8 @@ function applyLanguage() {
   document.querySelector('[data-view="simulator"]').textContent = t("simulator");
   document.querySelector('[data-view="damage-simulator"]').textContent = t("damageSimulator");
   document.querySelector('[data-view="builder"]').textContent = t("builder");
+  document.querySelector('[data-view="force-talent"]').textContent = t("forceTalent");
+  document.querySelector('[data-view="scene-simulator"]').textContent = t("sceneSimulator");
   document.querySelector('[data-view="carnival"]').textContent = t("carnival");
   document.querySelector('[data-view="potential-wheel"]').textContent = t("potentialWheel");
   document.querySelector("#rarity-filter").closest("label").querySelector("span").textContent = t("rarity");
@@ -676,6 +697,8 @@ function switchView(view) {
   document.querySelector("#battle-simulator-view").hidden = view !== "simulator";
   document.querySelector("#damage-simulator-view").hidden = view !== "damage-simulator";
   document.querySelector("#team-builder-view").hidden = view !== "builder";
+  document.querySelector("#force-talent-view").hidden = view !== "force-talent";
+  document.querySelector("#scene-simulator-view").hidden = view !== "scene-simulator";
   document.querySelector("#carnival-view").hidden = view !== "carnival";
   document.querySelector("#potential-wheel-view").hidden = view !== "potential-wheel";
   document.querySelectorAll(".app-tab").forEach(tab => {
@@ -685,6 +708,401 @@ function switchView(view) {
   });
   if (view === "simulator") renderBattleSimulatorSetup();
   if (view === "damage-simulator") renderDamageSimulatorSetup();
+}
+
+function forceTalentNodeBadge(node) {
+  const text = `${node.name} ${node.effect}`.toUpperCase();
+  if (text.includes("LIFESTEAL")) return "LIFE";
+  if (text.includes("BLOCK")) return "BLK";
+  if (text.includes("PEN RATE") || text.includes("PENETRATION")) return "PEN";
+  if (text.includes("CRIT DMG")) return "CDMG";
+  if (text.includes("CRIT DEF")) return "CDEF";
+  if (text.includes("CRIT")) return "CRIT";
+  if (text.includes("RESTORATION") || text.includes("HEAL")) return "HEAL";
+  if (text.includes("REGEN")) return "REG";
+  if (text.includes("DAMAGE")) return "DMG";
+  if (text.includes("ATK")) return "ATK";
+  if (text.includes("DEF")) return "DEF";
+  if (text.includes("HP")) return "HP";
+  return node.row === "advanced" ? "ADV" : "STAT";
+}
+
+function forceTalentSpent() {
+  if (!forceTalentState.data) return 0;
+  return forceTalentState.data.nodes.reduce((sum, node) => sum + (forceTalentState.active.has(node.id) ? node.cost : 0), 0);
+}
+
+function saveForceTalentState() {
+  localStorage.setItem("xiii-force-talent-active", JSON.stringify([...forceTalentState.active]));
+  localStorage.setItem("xiii-force-talent-baseline", JSON.stringify([...forceTalentState.baseline]));
+}
+
+function forceTalentActivatePath(id, nodeMap) {
+  const node = nodeMap.get(id);
+  if (!node) return;
+  if (node.requires && !forceTalentState.active.has(node.requires)) forceTalentActivatePath(node.requires, nodeMap);
+  forceTalentState.active.add(id);
+}
+
+function forceTalentDeactivateBranch(id, nodes) {
+  forceTalentState.active.delete(id);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    nodes.forEach(node => {
+      if (forceTalentState.active.has(node.id) && node.requires && !forceTalentState.active.has(node.requires)) {
+        forceTalentState.active.delete(node.id);
+        changed = true;
+      }
+    });
+  }
+}
+
+function renderForceTalentDetail() {
+  const detail = document.querySelector("#force-talent-detail");
+  const node = forceTalentState.data?.nodes.find(item => item.id === forceTalentState.selected);
+  if (!detail || !node) return;
+  const active = forceTalentState.active.has(node.id);
+  const baseline = forceTalentState.baseline.has(node.id);
+  detail.classList.toggle("active", active);
+  detail.innerHTML = `
+    <div class="force-detail-icon">${escapeHtml(forceTalentNodeBadge(node))}</div>
+    <div class="force-detail-copy">
+      <span>${node.row === "advanced" ? "ADVANCED EFFECT" : "CORE STAT"} · NODE ${node.column}</span>
+      <strong>${escapeHtml(node.name)}</strong>
+      <p>${escapeHtml(node.description)}</p>
+      <em>${escapeHtml(node.effect)}</em>
+    </div>
+    <div class="force-detail-cost"><span>TALENT CERTIFICATES</span><strong>${formatNumber(node.cost)}</strong><small>${baseline ? "BASELINE" : active ? "NEWLY ACTIVE" : "INACTIVE"}</small></div>`;
+}
+
+function renderForceTalentSimulator() {
+  if (!forceTalentState.data) return;
+  const nodes = forceTalentState.data.nodes;
+  const nodeMap = new Map(nodes.map(node => [node.id, node]));
+  const tree = document.querySelector("#force-talent-tree");
+  const spent = forceTalentSpent();
+  const baselineSpent = nodes.reduce((sum, node) => sum + (forceTalentState.baseline.has(node.id) ? node.cost : 0), 0);
+  const addedSpent = Math.max(0, spent - baselineSpent);
+  const estimatedCp = Math.floor(addedSpent / forceTalentState.data.meta.certificatesPerCp);
+
+  document.querySelector("#force-talent-active-count").textContent = `${forceTalentState.active.size} / ${nodes.length}`;
+  document.querySelector("#force-talent-spent").textContent = formatNumber(spent);
+  document.querySelector("#force-talent-added-spent").textContent = `+${formatNumber(addedSpent)}`;
+  document.querySelector("#force-talent-cp").textContent = `+${formatNumber(estimatedCp)} CP`;
+
+  tree.innerHTML = `<div class="force-tree-grid" style="--force-columns:${Math.max(...nodes.map(node => node.column))}">${nodes.map(node => {
+    const active = forceTalentState.active.has(node.id);
+    const baseline = forceTalentState.baseline.has(node.id);
+    const locked = Boolean(node.requires && !forceTalentState.active.has(node.requires));
+    const selected = forceTalentState.selected === node.id;
+    const requirement = node.requires ? nodeMap.get(node.requires) : null;
+    return `<button class="force-node ${node.row} ${active ? "active" : ""} ${baseline ? "baseline" : ""} ${locked ? "locked" : ""} ${selected ? "selected" : ""}" type="button" data-force-node="${escapeHtml(node.id)}" style="--force-col:${node.column}" aria-pressed="${active}" title="${baseline ? "Saved baseline node" : locked && requirement ? `Activates required path through ${escapeHtml(requirement.name)}` : escapeHtml(node.effect)}">
+      <span class="force-node-icon">${escapeHtml(forceTalentNodeBadge(node))}</span>
+      <span class="force-node-copy"><strong>${escapeHtml(node.name)}</strong><small>${escapeHtml(node.effect)}</small></span>
+      <span class="force-node-cost">${formatNumber(node.cost)}</span>
+      <span class="force-node-state">${baseline ? "BASE" : active ? "✓" : locked ? "LOCK" : "+"}</span>
+    </button>`;
+  }).join("")}</div>`;
+  renderForceTalentDetail();
+}
+
+async function initializeForceTalentSimulator() {
+  const tree = document.querySelector("#force-talent-tree");
+  const status = document.querySelector("#force-talent-status");
+  try {
+    forceTalentState.data = await fetch("./force-talent-ccg-data.json").then(checkResponse).then(response => response.json());
+    const validIds = new Set(forceTalentState.data.nodes.map(node => node.id));
+    try {
+      const saved = JSON.parse(localStorage.getItem("xiii-force-talent-active") || "[]");
+      forceTalentState.active = new Set(Array.isArray(saved) ? saved.filter(id => validIds.has(id)) : []);
+    } catch { forceTalentState.active = new Set(); }
+    const savedBaselineRaw = localStorage.getItem("xiii-force-talent-baseline");
+    if (savedBaselineRaw === null) {
+      forceTalentState.baseline = new Set(forceTalentState.active);
+      saveForceTalentState();
+    } else {
+      try {
+        const savedBaseline = JSON.parse(savedBaselineRaw || "[]");
+        forceTalentState.baseline = new Set(Array.isArray(savedBaseline) ? savedBaseline.filter(id => validIds.has(id)) : []);
+      } catch { forceTalentState.baseline = new Set(forceTalentState.active); }
+      forceTalentState.baseline.forEach(id => forceTalentState.active.add(id));
+    }
+    forceTalentState.selected = forceTalentState.data.nodes.find(node => node.row === "core")?.id || forceTalentState.data.nodes[0]?.id || "";
+    tree.addEventListener("click", event => {
+      const button = event.target.closest("[data-force-node]");
+      if (!button) return;
+      const id = button.dataset.forceNode;
+      const nodeMap = new Map(forceTalentState.data.nodes.map(node => [node.id, node]));
+      const wasActive = forceTalentState.active.has(id);
+      if (wasActive && forceTalentState.baseline.has(id)) {
+        forceTalentState.selected = id;
+        status.textContent = "This node belongs to your saved baseline and stays active. Use Set current as baseline after adding more progress.";
+        renderForceTalentSimulator();
+        return;
+      }
+      const before = forceTalentState.active.size;
+      if (wasActive) forceTalentDeactivateBranch(id, forceTalentState.data.nodes);
+      else forceTalentActivatePath(id, nodeMap);
+      forceTalentState.selected = id;
+      const changed = Math.abs(forceTalentState.active.size - before);
+      status.textContent = wasActive
+        ? `${changed} node${changed === 1 ? "" : "s"} deactivated with dependent paths.`
+        : `${changed} node${changed === 1 ? "" : "s"} activated${changed > 1 ? " including prerequisites" : ""}.`;
+      saveForceTalentState();
+      renderForceTalentSimulator();
+    });
+    document.querySelector("#force-talent-save-baseline").addEventListener("click", () => {
+      forceTalentState.baseline = new Set(forceTalentState.active);
+      status.textContent = `${forceTalentState.baseline.size} active nodes saved as your new baseline. Additional CP is now +0.`;
+      saveForceTalentState();
+      renderForceTalentSimulator();
+    });
+    document.querySelector("#force-talent-reset").addEventListener("click", () => {
+      forceTalentState.active = new Set(forceTalentState.baseline);
+      status.textContent = "Returned to your saved account baseline. Additional Certificates and CP reset to zero.";
+      saveForceTalentState();
+      renderForceTalentSimulator();
+    });
+    renderForceTalentSimulator();
+  } catch (error) {
+    tree.innerHTML = `<div class="force-tree-loading error">Could not load Force Talent data: ${escapeHtml(error.message)}</div>`;
+  }
+}
+
+function sceneCurrentLevel(scene) {
+  return Math.max(1, Math.min(scene.maxLevel, Number(sceneSimulatorState.levels[scene.id]) || 1));
+}
+
+function sceneCurrentStep(scene) {
+  return scene.levels[sceneCurrentLevel(scene) - 1];
+}
+
+function sceneScoreTotal(costs = []) {
+  return costs.reduce((sum, cost) => sum + Number(cost.amount || 0), 0);
+}
+
+function sceneCpGained(scene) {
+  const level = sceneCurrentLevel(scene);
+  const perUnit = scene.levels.slice(0, level - 1).reduce((sum, step) => sum + Number(step.cpPerUnit || 0), 0);
+  return perUnit * sceneSimulatorState.teamSize;
+}
+
+function sceneNextCp(scene) {
+  const step = sceneCurrentStep(scene);
+  return step?.max ? 0 : Number(step?.cpPerUnit || 0) * sceneSimulatorState.teamSize;
+}
+
+function sceneNextEfficiency(scene) {
+  const step = sceneCurrentStep(scene);
+  const score = sceneScoreTotal(step?.costs);
+  return score ? sceneNextCp(scene) / score : 0;
+}
+
+function sceneCurrencyClass(itemId) {
+  return ({ "20278": "standard", "20336": "rare", "20338": "ccg", "20339": "aogiri", "20340": "anteiku" })[String(itemId)] || "other";
+}
+
+function sceneCostMarkup(costs = []) {
+  if (!costs.length) return `<span class="scene-cost-pill max">MAX</span>`;
+  return costs.map(cost => `<span class="scene-cost-pill ${sceneCurrencyClass(cost.itemId)}"><i>${escapeHtml(cost.name)}</i><b>${formatNumber(cost.amount)}</b></span>`).join("");
+}
+
+function sceneArtVariant(scene) {
+  return [...scene.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 8;
+}
+
+function saveSceneSimulatorState() {
+  localStorage.setItem("xiii-scene-levels", JSON.stringify(sceneSimulatorState.levels));
+  localStorage.setItem("xiii-scene-team-size", String(sceneSimulatorState.teamSize));
+}
+
+function sceneUsageSummary() {
+  const costs = {};
+  let cp = 0;
+  let enhanced = 0;
+  sceneSimulatorState.data.scenes.forEach(scene => {
+    const level = sceneCurrentLevel(scene);
+    if (level > 1) enhanced += 1;
+    cp += sceneCpGained(scene);
+    scene.levels.slice(0, level - 1).forEach(step => step.costs.forEach(cost => {
+      costs[cost.itemId] = (costs[cost.itemId] || 0) + Number(cost.amount || 0);
+    }));
+  });
+  return { costs, cp, enhanced };
+}
+
+function renderSceneWallet() {
+  const summary = sceneUsageSummary();
+  document.querySelector("#scene-score-used").textContent = `${formatNumber(summary.costs["20278"] || 0)} used`;
+  document.querySelector("#scene-rare-score-used").textContent = `${formatNumber(summary.costs["20336"] || 0)} used`;
+  document.querySelector("#scene-ccg-score-used").textContent = `${formatNumber(summary.costs["20338"] || 0)} used`;
+  document.querySelector("#scene-anteiku-score-used").textContent = `${formatNumber(summary.costs["20340"] || 0)} used`;
+  document.querySelector("#scene-aogiri-score-used").textContent = `${formatNumber(summary.costs["20339"] || 0)} used`;
+  document.querySelector("#scene-total-cp").textContent = `+${formatNumber(summary.cp)} CP`;
+  document.querySelector("#scene-enhanced-count").textContent = `${summary.enhanced} enhanced scene${summary.enhanced === 1 ? "" : "s"}`;
+}
+
+function filteredScenes() {
+  if (!sceneSimulatorState.data) return [];
+  const query = sceneSimulatorState.query.toLowerCase();
+  const scenes = sceneSimulatorState.data.scenes.filter(scene => {
+    const categoryMatch = sceneSimulatorState.category === "all-scenes" || scene.category === sceneSimulatorState.category;
+    const queryMatch = !query || `${scene.id} ${scene.artKey} ${scene.unlock} ${scene.categoryLabel} ${scene.stat}`.toLowerCase().includes(query);
+    return categoryMatch && queryMatch;
+  });
+  const sorters = {
+    "next-efficiency": (a, b) => sceneNextEfficiency(b) - sceneNextEfficiency(a),
+    "next-cp": (a, b) => sceneNextCp(b) - sceneNextCp(a),
+    "max-efficiency": (a, b) => (b.cpPerScorePerUnit - a.cpPerScorePerUnit),
+    "max-cp": (a, b) => b.totalCpPerUnit - a.totalCpPerUnit,
+    id: (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })
+  };
+  return scenes.sort((a, b) => (sorters[sceneSimulatorState.sort] || sorters.id)(a, b) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+}
+
+function renderSceneGrid() {
+  if (!sceneSimulatorState.data) return;
+  const scenes = filteredScenes();
+  document.querySelector("#scene-result-count").textContent = `${scenes.length} scene${scenes.length === 1 ? "" : "s"}`;
+  document.querySelector("#scene-grid").innerHTML = scenes.length ? scenes.map(scene => {
+    const level = sceneCurrentLevel(scene);
+    const step = sceneCurrentStep(scene);
+    const nextCp = sceneNextCp(scene);
+    const efficiency = sceneNextEfficiency(scene);
+    return `<article class="scene-card ${level > 1 ? "enhanced" : ""}" data-scene-id="${escapeHtml(scene.id)}">
+      <button type="button" class="scene-card-button" data-scene-open="${escapeHtml(scene.id)}" aria-label="Open ${escapeHtml(scene.id)} enhancement details">
+        <div class="scene-card-art art-${sceneArtVariant(scene)}"><span>${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em><b>UNLOCKED</b></div>
+        <div class="scene-card-body">
+          <div class="scene-card-title"><span>${escapeHtml(scene.categoryLabel)}</span><strong>${escapeHtml(scene.id)}</strong></div>
+          <div class="scene-stat-line"><b>${escapeHtml(scene.stat)} +${formatNumber(step.value)}</b><span>Lv ${level}/${scene.maxLevel}</span></div>
+          <div class="scene-cp-so-far"><span>CP gained so far</span><strong>+${formatNumber(sceneCpGained(scene))} team CP</strong></div>
+          <div class="scene-next-value ${step.max ? "max" : ""}"><span>${step.max ? "Maximum enhancement" : `Next: +${formatNumber(nextCp)} team CP`}</span><strong>${step.max ? "LR" : `${efficiency.toFixed(2)} CP / Score`}</strong></div>
+          <div class="scene-card-costs">${sceneCostMarkup(step.costs)}</div>
+        </div>
+      </button>
+      <div class="scene-unlock"><span>HOW TO UNLOCK · SIMULATOR UNLOCKED</span><p>${escapeHtml(scene.unlock)}</p></div>
+    </article>`;
+  }).join("") : `<div class="scene-empty">No scenes match this filter.</div>`;
+  renderSceneWallet();
+}
+
+function renderSceneModal(sceneId = sceneSimulatorState.activeId) {
+  const scene = sceneSimulatorState.data?.scenes.find(item => item.id === sceneId);
+  if (!scene) return;
+  sceneSimulatorState.activeId = scene.id;
+  const level = sceneCurrentLevel(scene);
+  const step = sceneCurrentStep(scene);
+  const nextStep = scene.levels[Math.min(level, scene.maxLevel - 1)];
+  const nextCpPerUnit = step.max ? 0 : Number(step.cpPerUnit || 0);
+  const nextTeamCp = nextCpPerUnit * sceneSimulatorState.teamSize;
+  const efficiency = sceneNextEfficiency(scene);
+  const content = document.querySelector("#scene-modal-content");
+  content.innerHTML = `
+    <header class="scene-modal-header">
+      <div class="scene-modal-art art-${sceneArtVariant(scene)}"><span>${escapeHtml(step.rank)}</span><strong>${escapeHtml(scene.id)}</strong><small>${escapeHtml(scene.artKey)}</small></div>
+      <div><p class="eyebrow">${escapeHtml(scene.categoryLabel)} · UNLOCKED</p><h2>${escapeHtml(scene.id)} Enhancement</h2><p>${escapeHtml(scene.unlock)}</p></div>
+    </header>
+    <section class="scene-upgrade-focus ${step.max ? "max" : ""}">
+      <div class="scene-rank-change"><span>${escapeHtml(step.rank)}</span><i>▶</i><strong>${step.max ? "MAX" : escapeHtml(nextStep.rank)}</strong></div>
+      <div class="scene-effective"><span>Effective object</span><strong>${escapeHtml(scene.effectiveObject)}</strong></div>
+      <div class="scene-upgrade-stat"><span>${escapeHtml(scene.stat)}</span><strong>+${formatNumber(step.value)}</strong><i>→</i><b>+${formatNumber(step.max ? step.value : step.nextValue)}</b></div>
+    </section>
+    <section class="scene-upgrade-metrics">
+      <div><span>CP per matching unit</span><strong>+${formatNumber(nextCpPerUnit)}</strong></div>
+      <div><span>Team CP · ${sceneSimulatorState.teamSize} units</span><strong>+${formatNumber(nextTeamCp)}</strong></div>
+      <div><span>CP / total Score</span><strong>${step.max ? "—" : efficiency.toFixed(3)}</strong></div>
+      <div><span>Total CP gained so far</span><strong>+${formatNumber(sceneCpGained(scene))}</strong></div>
+    </section>
+    <section class="scene-required-score"><span>${step.max ? "Enhancement complete" : "Scene Score needed"}</span><div>${sceneCostMarkup(step.costs)}</div></section>
+    <div class="scene-modal-actions">
+      <button type="button" data-scene-reset="${escapeHtml(scene.id)}" ${level === 1 ? "disabled" : ""}>Reset this Scene</button>
+      <button type="button" data-scene-max="${escapeHtml(scene.id)}" ${step.max ? "disabled" : ""}>Enhance to LR</button>
+      <button class="primary" type="button" data-scene-enhance="${escapeHtml(scene.id)}" ${step.max ? "disabled" : ""}>${step.max ? "MAX ENHANCEMENT" : "ENHANCE"}</button>
+    </div>
+    <section class="scene-level-path"><header><strong>Complete enhancement path</strong><span>Exact APK values and costs</span></header>
+      <div class="scene-level-table">${scene.levels.map((pathStep, index) => {
+        const isCurrent = index + 1 === level;
+        return `<div class="scene-level-row ${isCurrent ? "current" : ""} ${index + 1 < level ? "completed" : ""}">
+          <span>${escapeHtml(pathStep.rank)}</span><strong>${escapeHtml(pathStep.stat)} +${formatNumber(pathStep.value)}</strong><div>${pathStep.max ? "MAX" : `+${formatNumber(pathStep.cpPerUnit * sceneSimulatorState.teamSize)} team CP`}</div><em>${sceneCostMarkup(pathStep.costs)}</em>
+        </div>`;
+      }).join("")}</div>
+    </section>`;
+}
+
+function updateSceneLevel(sceneId, targetLevel) {
+  const scene = sceneSimulatorState.data.scenes.find(item => item.id === sceneId);
+  if (!scene) return;
+  sceneSimulatorState.levels[scene.id] = Math.max(1, Math.min(scene.maxLevel, targetLevel));
+  saveSceneSimulatorState();
+  renderSceneGrid();
+  renderSceneModal(scene.id);
+}
+
+async function initializeSceneSimulator() {
+  const grid = document.querySelector("#scene-grid");
+  const modal = document.querySelector("#scene-simulator-modal");
+  const status = document.querySelector("#scene-status");
+  try {
+    sceneSimulatorState.data = await fetch("./scene-simulator-data.json").then(checkResponse).then(response => response.json());
+    try {
+      const savedLevels = JSON.parse(localStorage.getItem("xiii-scene-levels") || "{}");
+      sceneSimulatorState.levels = savedLevels && typeof savedLevels === "object" && !Array.isArray(savedLevels) ? savedLevels : {};
+    } catch { sceneSimulatorState.levels = {}; }
+    sceneSimulatorState.teamSize = Math.max(1, Math.min(5, Number(localStorage.getItem("xiii-scene-team-size")) || 5));
+    document.querySelector("#scene-team-size").value = String(sceneSimulatorState.teamSize);
+    document.querySelector("#scene-category-filters").addEventListener("click", event => {
+      const button = event.target.closest("[data-scene-category]");
+      if (!button) return;
+      sceneSimulatorState.category = button.dataset.sceneCategory;
+      document.querySelectorAll("[data-scene-category]").forEach(item => item.classList.toggle("active", item === button));
+      renderSceneGrid();
+    });
+    document.querySelector("#scene-search").addEventListener("input", event => { sceneSimulatorState.query = event.target.value.trim(); renderSceneGrid(); });
+    document.querySelector("#scene-sort").addEventListener("change", event => { sceneSimulatorState.sort = event.target.value; renderSceneGrid(); });
+    document.querySelector("#scene-team-size").addEventListener("change", event => {
+      sceneSimulatorState.teamSize = Math.max(1, Math.min(5, Number(event.target.value) || 5));
+      saveSceneSimulatorState();
+      renderSceneGrid();
+      if (modal.open) renderSceneModal();
+    });
+    grid.addEventListener("click", event => {
+      const button = event.target.closest("[data-scene-open]");
+      if (!button) return;
+      renderSceneModal(button.dataset.sceneOpen);
+      modal.showModal();
+      modal.scrollTop = 0;
+    });
+    document.querySelector("#scene-modal-content").addEventListener("click", event => {
+      const enhance = event.target.closest("[data-scene-enhance]");
+      const max = event.target.closest("[data-scene-max]");
+      const reset = event.target.closest("[data-scene-reset]");
+      if (enhance) {
+        const scene = sceneSimulatorState.data.scenes.find(item => item.id === enhance.dataset.sceneEnhance);
+        updateSceneLevel(scene.id, sceneCurrentLevel(scene) + 1);
+        status.textContent = `${scene.id} enhanced. CP and Score efficiency recalculated.`;
+      } else if (max) {
+        const scene = sceneSimulatorState.data.scenes.find(item => item.id === max.dataset.sceneMax);
+        updateSceneLevel(scene.id, scene.maxLevel);
+        status.textContent = `${scene.id} enhanced to LR.`;
+      } else if (reset) {
+        updateSceneLevel(reset.dataset.sceneReset, 1);
+        status.textContent = `${reset.dataset.sceneReset} reset to N.`;
+      }
+    });
+    document.querySelector("#scene-reset-all").addEventListener("click", () => {
+      sceneSimulatorState.levels = {};
+      saveSceneSimulatorState();
+      status.textContent = "All Scene enhancements reset to N. Unlock status is unchanged.";
+      renderSceneGrid();
+      if (modal.open) renderSceneModal();
+    });
+    document.querySelector("#scene-modal-close").addEventListener("click", () => modal.close());
+    modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
+    renderSceneGrid();
+  } catch (error) {
+    grid.innerHTML = `<div class="scene-loading error">Could not load Scene data: ${escapeHtml(error.message)}</div>`;
+  }
 }
 
 function simulatorSources() {
@@ -4525,4 +4943,6 @@ modal.addEventListener("click", event => {
 
 applyLanguage();
 initializePotentialWheel();
+initializeForceTalentSimulator();
+initializeSceneSimulator();
 loadCatalog();
