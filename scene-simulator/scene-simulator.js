@@ -1,5 +1,5 @@
-const SCENE_TAB_ORDER = ["all", "anteiku", "no-org", "aogiri", "ccg"];
-const SCENE_TAB_LABELS = { all: "All Characters", anteiku: "Anteiku", "no-org": "No Org", aogiri: "Aogiri Tree", ccg: "CCG" };
+const SCENE_TAB_ORDER = ["all", "re", "anteiku", "no-org", "aogiri", "ccg"];
+const SCENE_TAB_LABELS = { all: "All Characters", re: ":RE", anteiku: "Anteiku", "no-org": "No Org", aogiri: "Aogiri Tree", ccg: "CCG" };
 const SCENE_TAB_SET = new Set(SCENE_TAB_ORDER);
 const SCENE_TOUR_STORAGE_KEY = "xiii-scene-tour-seen-v1";
 
@@ -366,10 +366,17 @@ async function initializeSceneSimulator() {
     sceneSimulatorState.showAllEnabled = localStorage.getItem("xiii-scene-show-all-tabs-v2") === "true";
     try {
       const savedTabs = JSON.parse(localStorage.getItem("xiii-scene-enabled-tabs-v2") || "null");
-      if (Array.isArray(savedTabs)) sceneSimulatorState.enabledTabs = new Set(savedTabs.filter(tab => SCENE_TAB_SET.has(tab)));
+      if (Array.isArray(savedTabs)) {
+        sceneSimulatorState.enabledTabs = new Set(savedTabs.filter(tab => SCENE_TAB_SET.has(tab)));
+        if (localStorage.getItem("xiii-scene-re-tab-added-v1") !== "1") {
+          sceneSimulatorState.enabledTabs.add("re");
+          localStorage.setItem("xiii-scene-re-tab-added-v1", "1");
+        }
+      }
     } catch {
       sceneSimulatorState.enabledTabs = new Set(SCENE_TAB_ORDER);
     }
+    try { localStorage.setItem("xiii-scene-re-tab-added-v1", "1"); } catch {}
     document.querySelector("#scene-team-size").value = String(sceneSimulatorState.teamSize);
 
     const showAllToggle = document.querySelector("#scene-show-all-enabled");
@@ -388,7 +395,7 @@ async function initializeSceneSimulator() {
       showAllToggle.checked = sceneSimulatorState.showAllEnabled;
       const activeCount = sceneSimulatorState.enabledTabs.size;
       const viewLabel = sceneSimulatorState.showAllEnabled ? "Showing all active tabs" : `Viewing ${SCENE_TAB_LABELS[sceneSimulatorState.selectedTab]}`;
-      document.querySelector("#scene-tab-summary").textContent = `${activeCount} of 5 tabs active · ${viewLabel}`;
+      document.querySelector("#scene-tab-summary").textContent = `${activeCount} of ${SCENE_TAB_ORDER.length} tabs active · ${viewLabel}`;
     };
     renderTabControls();
     document.querySelector("#scene-tab-list").addEventListener("click", event => {
