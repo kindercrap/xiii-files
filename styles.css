@@ -1943,6 +1943,7 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-required-score > div { display: flex; flex-wrap: wrap; gap: 5px; }
 .scene-modal-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 .scene-modal-actions button { min-height: 36px; padding: 0 15px; border: 1px solid #414249; border-radius: 0; color: #c7c9cf; background: #17181c; font-size: 9px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+.scene-modal-actions button.undo { border-color: #716039; color: #e7ca83; background: #211b0f; }
 .scene-modal-actions button.primary { min-width: 145px; border-color: #a42738; color: #fff; background: #a91f34; }
 .scene-modal-actions button:hover:not(:disabled) { filter: brightness(1.22); }.scene-modal-actions button:disabled { opacity: .35; cursor: default; }
 .scene-level-path { margin-top: 12px; border: 1px solid #34353b; }
