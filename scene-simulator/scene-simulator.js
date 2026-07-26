@@ -1,0 +1,274 @@
+const sceneSimulatorState = {
+  data: null,
+  levels: {},
+  category: "all-scenes",
+  query: "",
+  sort: "max-cp",
+  teamSize: 5,
+  activeId: ""
+};
+
+const numberFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const formatNumber = value => numberFormatter.format(Math.round(Number(value) || 0));
+const escapeHtml = value => String(value ?? "").replace(/[&<>'"]/g, character => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  "'": "&#39;",
+  '"': "&quot;"
+})[character]);
+
+function checkResponse(response) {
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+  return response;
+}
+
+function sceneCurrentLevel(scene) {
+  return Math.max(1, Math.min(scene.maxLevel, Number(sceneSimulatorState.levels[scene.id]) || 1));
+}
+
+function sceneCurrentStep(scene) {
+  return scene.levels[sceneCurrentLevel(scene) - 1];
+}
+
+function sceneScoreTotal(costs = []) {
+  return costs.reduce((sum, cost) => sum + Number(cost.amount || 0), 0);
+}
+
+function sceneCpGained(scene) {
+  const level = sceneCurrentLevel(scene);
+  const perUnit = scene.levels.slice(0, level - 1).reduce((sum, step) => sum + Number(step.cpPerUnit || 0), 0);
+  return perUnit * sceneSimulatorState.teamSize;
+}
+
+function sceneNextCp(scene) {
+  const step = sceneCurrentStep(scene);
+  return step?.max ? 0 : Number(step?.cpPerUnit || 0) * sceneSimulatorState.teamSize;
+}
+
+function sceneNextEfficiency(scene) {
+  const step = sceneCurrentStep(scene);
+  const score = sceneScoreTotal(step?.costs);
+  return score ? sceneNextCp(scene) / score : 0;
+}
+
+function sceneCurrencyClass(itemId) {
+  return ({ "20278": "standard", "20336": "rare", "20338": "ccg", "20339": "aogiri", "20340": "anteiku" })[String(itemId)] || "other";
+}
+
+function sceneCostMarkup(costs = []) {
+  if (!costs.length) return '<span class="scene-cost-pill max">MAX</span>';
+  return costs.map(cost => `<span class="scene-cost-pill ${sceneCurrencyClass(cost.itemId)}"><i>${escapeHtml(cost.name)}</i><b>${formatNumber(cost.amount)}</b></span>`).join("");
+}
+
+function sceneArtVariant(scene) {
+  return [...scene.id].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 8;
+}
+
+function sceneArtworkMarkup(scene, loading = "lazy") {
+  if (!scene.image) return "";
+  return `<img class="scene-art-image" src="../${escapeHtml(scene.image)}" alt="" loading="${loading}" decoding="async" onerror="this.hidden=true">`;
+}
+
+function saveSceneSimulatorState() {
+  localStorage.setItem("xiii-scene-levels", JSON.stringify(sceneSimulatorState.levels));
+  localStorage.setItem("xiii-scene-team-size", String(sceneSimulatorState.teamSize));
+}
+
+function sceneUsageSummary() {
+  const costs = {};
+  let cp = 0;
+  let enhanced = 0;
+  sceneSimulatorState.data.scenes.forEach(scene => {
+    const level = sceneCurrentLevel(scene);
+    if (level > 1) enhanced += 1;
+    cp += sceneCpGained(scene);
+    scene.levels.slice(0, level - 1).forEach(step => step.costs.forEach(cost => {
+      costs[cost.itemId] = (costs[cost.itemId] || 0) + Number(cost.amount || 0);
+    }));
+  });
+  return { costs, cp, enhanced };
+}
+
+function renderSceneWallet() {
+  const summary = sceneUsageSummary();
+  document.querySelector("#scene-score-used").textContent = `${formatNumber(summary.costs["20278"] || 0)} used`;
+  document.querySelector("#scene-rare-score-used").textContent = `${formatNumber(summary.costs["20336"] || 0)} used`;
+  document.querySelector("#scene-ccg-score-used").textContent = `${formatNumber(summary.costs["20338"] || 0)} used`;
+  document.querySelector("#scene-anteiku-score-used").textContent = `${formatNumber(summary.costs["20340"] || 0)} used`;
+  document.querySelector("#scene-aogiri-score-used").textContent = `${formatNumber(summary.costs["20339"] || 0)} used`;
+  document.querySelector("#scene-total-cp").textContent = `+${formatNumber(summary.cp)} CP`;
+  document.querySelector("#scene-enhanced-count").textContent = `${summary.enhanced} enhanced scene${summary.enhanced === 1 ? "" : "s"}`;
+}
+
+function filteredScenes() {
+  const query = sceneSimulatorState.query.toLowerCase();
+  const scenes = sceneSimulatorState.data.scenes.filter(scene => {
+    const categoryMatch = sceneSimulatorState.category === "all-scenes" || scene.category === sceneSimulatorState.category;
+    const queryMatch = !query || `${scene.id} ${scene.artKey} ${scene.unlock} ${scene.categoryLabel} ${scene.stat}`.toLowerCase().includes(query);
+    return categoryMatch && queryMatch;
+  });
+  const sorters = {
+    "next-efficiency": (a, b) => sceneNextEfficiency(b) - sceneNextEfficiency(a),
+    "next-cp": (a, b) => sceneNextCp(b) - sceneNextCp(a),
+    "max-efficiency": (a, b) => b.cpPerScorePerUnit - a.cpPerScorePerUnit,
+    "max-cp": (a, b) => b.totalCpPerUnit - a.totalCpPerUnit,
+    id: (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })
+  };
+  return scenes.sort((a, b) => (sorters[sceneSimulatorState.sort] || sorters.id)(a, b) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+}
+
+function renderSceneGrid() {
+  const scenes = filteredScenes();
+  document.querySelector("#scene-result-count").textContent = `${scenes.length} scene${scenes.length === 1 ? "" : "s"}`;
+  document.querySelector("#scene-grid").innerHTML = scenes.length ? scenes.map(scene => {
+    const level = sceneCurrentLevel(scene);
+    const step = sceneCurrentStep(scene);
+    const nextCp = sceneNextCp(scene);
+    const efficiency = sceneNextEfficiency(scene);
+    return `<article class="scene-card ${level > 1 ? "enhanced" : ""}" data-scene-id="${escapeHtml(scene.id)}">
+      <button type="button" class="scene-card-button" data-scene-open="${escapeHtml(scene.id)}" aria-label="Open ${escapeHtml(scene.id)} enhancement details">
+        <div class="scene-card-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene)}<span>${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em><b>UNLOCKED</b></div>
+        <div class="scene-card-body">
+          <div class="scene-card-title"><span>${escapeHtml(scene.categoryLabel)}</span><strong>${escapeHtml(scene.id)}</strong></div>
+          <div class="scene-stat-line"><b>${escapeHtml(scene.stat)} +${formatNumber(step.value)}</b><span>Lv ${level}/${scene.maxLevel}</span></div>
+          <div class="scene-cp-so-far"><span>CP gained so far</span><strong>+${formatNumber(sceneCpGained(scene))} team CP</strong></div>
+          <div class="scene-next-value ${step.max ? "max" : ""}"><span>${step.max ? "Maximum enhancement" : `Next: +${formatNumber(nextCp)} team CP`}</span><strong>${step.max ? "LR" : `${efficiency.toFixed(2)} CP / Score`}</strong></div>
+          <div class="scene-card-costs">${sceneCostMarkup(step.costs)}</div>
+        </div>
+      </button>
+      <div class="scene-unlock"><span>HOW TO UNLOCK · SIMULATOR UNLOCKED</span><p>${escapeHtml(scene.unlock)}</p></div>
+    </article>`;
+  }).join("") : '<div class="scene-empty">No scenes match this filter.</div>';
+  renderSceneWallet();
+}
+
+function renderSceneModal(sceneId = sceneSimulatorState.activeId) {
+  const scene = sceneSimulatorState.data?.scenes.find(item => item.id === sceneId);
+  if (!scene) return;
+  sceneSimulatorState.activeId = scene.id;
+  const level = sceneCurrentLevel(scene);
+  const step = sceneCurrentStep(scene);
+  const nextStep = scene.levels[Math.min(level, scene.maxLevel - 1)];
+  const nextCpPerUnit = step.max ? 0 : Number(step.cpPerUnit || 0);
+  const nextTeamCp = nextCpPerUnit * sceneSimulatorState.teamSize;
+  const efficiency = sceneNextEfficiency(scene);
+  document.querySelector("#scene-modal-content").innerHTML = `
+    <header class="scene-modal-header">
+      <div class="scene-modal-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene, "eager")}<span>${escapeHtml(step.rank)}</span><strong>${escapeHtml(scene.id)}</strong><small>${escapeHtml(scene.artKey)}</small></div>
+      <div><p class="eyebrow">${escapeHtml(scene.categoryLabel)} · UNLOCKED</p><h2>${escapeHtml(scene.id)} Enhancement</h2><p>${escapeHtml(scene.unlock)}</p></div>
+    </header>
+    <section class="scene-upgrade-focus ${step.max ? "max" : ""}">
+      <div class="scene-rank-change"><span>${escapeHtml(step.rank)}</span><i>▶</i><strong>${step.max ? "MAX" : escapeHtml(nextStep.rank)}</strong></div>
+      <div class="scene-effective"><span>Effective object</span><strong>${escapeHtml(scene.effectiveObject)}</strong></div>
+      <div class="scene-upgrade-stat"><span>${escapeHtml(scene.stat)}</span><strong>+${formatNumber(step.value)}</strong><i>→</i><b>+${formatNumber(step.max ? step.value : step.nextValue)}</b></div>
+    </section>
+    <section class="scene-upgrade-metrics">
+      <div><span>CP per matching unit</span><strong>+${formatNumber(nextCpPerUnit)}</strong></div>
+      <div><span>Team CP · ${sceneSimulatorState.teamSize} units</span><strong>+${formatNumber(nextTeamCp)}</strong></div>
+      <div><span>CP / total Score</span><strong>${step.max ? "—" : efficiency.toFixed(3)}</strong></div>
+      <div><span>Total CP gained so far</span><strong>+${formatNumber(sceneCpGained(scene))}</strong></div>
+    </section>
+    <section class="scene-required-score"><span>${step.max ? "Enhancement complete" : "Scene Score needed"}</span><div>${sceneCostMarkup(step.costs)}</div></section>
+    <div class="scene-modal-actions">
+      <button type="button" data-scene-reset="${escapeHtml(scene.id)}" ${level === 1 ? "disabled" : ""}>Reset this Scene</button>
+      <button type="button" data-scene-max="${escapeHtml(scene.id)}" ${step.max ? "disabled" : ""}>Enhance to LR</button>
+      <button class="primary" type="button" data-scene-enhance="${escapeHtml(scene.id)}" ${step.max ? "disabled" : ""}>${step.max ? "MAX ENHANCEMENT" : "ENHANCE"}</button>
+    </div>
+    <section class="scene-level-path"><header><strong>Complete enhancement path</strong><span>Exact APK values and costs</span></header>
+      <div class="scene-level-table">${scene.levels.map((pathStep, index) => {
+        const isCurrent = index + 1 === level;
+        return `<div class="scene-level-row ${isCurrent ? "current" : ""} ${index + 1 < level ? "completed" : ""}">
+          <span>${escapeHtml(pathStep.rank)}</span><strong>${escapeHtml(pathStep.stat)} +${formatNumber(pathStep.value)}</strong><div>${pathStep.max ? "MAX" : `+${formatNumber(pathStep.cpPerUnit * sceneSimulatorState.teamSize)} team CP`}</div><em>${sceneCostMarkup(pathStep.costs)}</em>
+        </div>`;
+      }).join("")}</div>
+    </section>`;
+}
+
+function updateSceneLevel(sceneId, targetLevel) {
+  const scene = sceneSimulatorState.data.scenes.find(item => item.id === sceneId);
+  if (!scene) return;
+  sceneSimulatorState.levels[scene.id] = Math.max(1, Math.min(scene.maxLevel, targetLevel));
+  saveSceneSimulatorState();
+  renderSceneGrid();
+  renderSceneModal(scene.id);
+}
+
+async function initializeSceneSimulator() {
+  const grid = document.querySelector("#scene-grid");
+  const modal = document.querySelector("#scene-simulator-modal");
+  const status = document.querySelector("#scene-status");
+  try {
+    sceneSimulatorState.data = await fetch("../scene-simulator-data.json").then(checkResponse).then(response => response.json());
+    try {
+      const savedLevels = JSON.parse(localStorage.getItem("xiii-scene-levels") || "{}");
+      sceneSimulatorState.levels = savedLevels && typeof savedLevels === "object" && !Array.isArray(savedLevels) ? savedLevels : {};
+    } catch {
+      sceneSimulatorState.levels = {};
+    }
+    sceneSimulatorState.teamSize = Math.max(1, Math.min(5, Number(localStorage.getItem("xiii-scene-team-size")) || 5));
+    document.querySelector("#scene-team-size").value = String(sceneSimulatorState.teamSize);
+
+    document.querySelector("#scene-category-filters").addEventListener("click", event => {
+      const button = event.target.closest("[data-scene-category]");
+      if (!button) return;
+      sceneSimulatorState.category = button.dataset.sceneCategory;
+      document.querySelectorAll("[data-scene-category]").forEach(item => item.classList.toggle("active", item === button));
+      renderSceneGrid();
+    });
+    document.querySelector("#scene-search").addEventListener("input", event => {
+      sceneSimulatorState.query = event.target.value.trim();
+      renderSceneGrid();
+    });
+    document.querySelector("#scene-sort").addEventListener("change", event => {
+      sceneSimulatorState.sort = event.target.value;
+      renderSceneGrid();
+    });
+    document.querySelector("#scene-team-size").addEventListener("change", event => {
+      sceneSimulatorState.teamSize = Math.max(1, Math.min(5, Number(event.target.value) || 5));
+      saveSceneSimulatorState();
+      renderSceneGrid();
+      if (modal.open) renderSceneModal();
+    });
+    grid.addEventListener("click", event => {
+      const button = event.target.closest("[data-scene-open]");
+      if (!button) return;
+      renderSceneModal(button.dataset.sceneOpen);
+      modal.showModal();
+      modal.scrollTop = 0;
+    });
+    document.querySelector("#scene-modal-content").addEventListener("click", event => {
+      const enhance = event.target.closest("[data-scene-enhance]");
+      const max = event.target.closest("[data-scene-max]");
+      const reset = event.target.closest("[data-scene-reset]");
+      if (enhance) {
+        const scene = sceneSimulatorState.data.scenes.find(item => item.id === enhance.dataset.sceneEnhance);
+        updateSceneLevel(scene.id, sceneCurrentLevel(scene) + 1);
+        status.textContent = `${scene.id} enhanced. CP and Score efficiency recalculated.`;
+      } else if (max) {
+        const scene = sceneSimulatorState.data.scenes.find(item => item.id === max.dataset.sceneMax);
+        updateSceneLevel(scene.id, scene.maxLevel);
+        status.textContent = `${scene.id} enhanced to LR.`;
+      } else if (reset) {
+        updateSceneLevel(reset.dataset.sceneReset, 1);
+        status.textContent = `${reset.dataset.sceneReset} reset to N.`;
+      }
+    });
+    document.querySelector("#scene-reset-all").addEventListener("click", () => {
+      sceneSimulatorState.levels = {};
+      saveSceneSimulatorState();
+      status.textContent = "All Scene enhancements reset to N. Unlock status is unchanged.";
+      renderSceneGrid();
+      if (modal.open) renderSceneModal();
+    });
+    document.querySelector("#scene-modal-close").addEventListener("click", () => modal.close());
+    modal.addEventListener("click", event => {
+      if (event.target === modal) modal.close();
+    });
+    renderSceneGrid();
+  } catch (error) {
+    grid.innerHTML = `<div class="scene-loading error">Could not load Scene data: ${escapeHtml(error.message)}</div>`;
+  }
+}
+
+initializeSceneSimulator();

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Plan Tokyo Ghoul Awakening Scene Collection enhancements and compare Combat Power gained per Scene Score.">
+  <title>Scene Simulator · XIII Files</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header scene-page-header">
+    <div>
+      <p class="eyebrow">Tokyo Ghoul Awakening</p>
+      <h1>Scene Simulator</h1>
+    </div>
+    <a class="scene-back-link" href="../" aria-label="Return to XIII Files">← XIII Files</a>
+  </header>
+
+  <main class="scene-page-main">
+    <section class="scene-simulator-view" aria-labelledby="scene-page-title">
+      <header class="scene-simulator-header">
+        <div>
+          <p class="eyebrow">APK-derived collection planner</p>
+          <h2 id="scene-page-title">Scene Enhancement Simulator</h2>
+          <p>All included scenes are unlocked. Enhance them independently to compare stat gain, Combat Power, exact Scene Score cost, and CP value per Score.</p>
+        </div>
+        <span class="scene-data-badge">77 SCENES · APK DATA</span>
+      </header>
+
+      <section class="scene-wallet" aria-label="Unlimited Scene Score inventory">
+        <div><span>Scene Score</span><strong>∞</strong><small id="scene-score-used">0 used</small></div>
+        <div><span>Rare Scene Score</span><strong>∞</strong><small id="scene-rare-score-used">0 used</small></div>
+        <div><span>CCG Scene Score</span><strong>∞</strong><small id="scene-ccg-score-used">0 used</small></div>
+        <div><span>Anteiku Scene Score</span><strong>∞</strong><small id="scene-anteiku-score-used">0 used</small></div>
+        <div><span>Aogiri Scene Score</span><strong>∞</strong><small id="scene-aogiri-score-used">0 used</small></div>
+        <div class="scene-wallet-cp"><span>Team CP gained</span><strong id="scene-total-cp">+0</strong><small id="scene-enhanced-count">0 enhanced scenes</small></div>
+      </section>
+
+      <section class="scene-controls" aria-label="Scene filters and comparison settings">
+        <div id="scene-category-filters" class="scene-category-filters" role="group" aria-label="Scene category">
+          <button type="button" class="active" data-scene-category="all-scenes">All included</button>
+          <button type="button" data-scene-category="all">All Characters</button>
+          <button type="button" data-scene-category="ccg">CCG</button>
+          <button type="button" data-scene-category="anteiku">Anteiku</button>
+          <button type="button" data-scene-category="aogiri">Aogiri</button>
+          <button type="button" data-scene-category="re">:RE</button>
+        </div>
+        <label class="scene-search"><span>Search</span><input id="scene-search" type="search" placeholder="Search unlock condition or Scene ID"></label>
+        <label><span>Sort by</span><select id="scene-sort"><option value="max-cp" selected>Highest maximum CP</option><option value="next-efficiency">Best next CP / Score</option><option value="next-cp">Highest next CP gain</option><option value="max-efficiency">Best total CP / Score</option><option value="id">Scene ID</option></select></label>
+        <label><span>Matching units in team</span><select id="scene-team-size"><option value="1">1 unit</option><option value="2">2 units</option><option value="3">3 units</option><option value="4">4 units</option><option value="5" selected>5 units</option></select></label>
+        <button id="scene-reset-all" class="scene-reset-all" type="button">Reset enhancements</button>
+      </section>
+
+      <div class="scene-cp-method">
+        <strong>CP FORMULA</strong>
+        <span>Per matching unit: <b>ATK × 1.1</b> · <b>DEF × 1.3</b> · <b>HP × 0.07</b>. Derived from 122 paired in-game stat/CP snapshots with 5.25 CP average error. Team CP multiplies by the matching-unit setting above.</span>
+      </div>
+
+      <div class="scene-list-heading"><div><strong>Scene Box Nodes</strong><span id="scene-result-count">77 scenes</span></div><span>Click a box to inspect and enhance</span></div>
+      <section id="scene-grid" class="scene-grid" aria-label="Unlocked Scene collection nodes">
+        <div class="scene-loading">Loading Scene Collection data…</div>
+      </section>
+
+      <details class="scene-methodology">
+        <summary>Accuracy notes and how CP value is ranked</summary>
+        <div>
+          <p><strong>Unlocking is not enhancement.</strong> Every box is available in this simulator, while the original APK unlock requirement remains displayed below it.</p>
+          <p><strong>Exact costs.</strong> Each N → LR enhancement uses the quantities and currency IDs stored in CGCollectionEffectLevel. Different currencies remain separate in the modal.</p>
+          <p><strong>CP / Score index.</strong> This divides the modeled team CP gain by the total number of required Score items. Scene, Rare, CCG, Anteiku, and Aogiri Scores remain separate currencies in the cost breakdown.</p>
+        </div>
+      </details>
+      <p id="scene-status" class="scene-status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">Presented by ICX (5081)</footer>
+
+  <dialog id="scene-simulator-modal" class="scene-simulator-modal">
+    <div class="scene-modal-shell">
+      <button id="scene-modal-close" class="modal-close" type="button" aria-label="Close Scene enhancement details">&times;</button>
+      <div id="scene-modal-content"></div>
+    </div>
+  </dialog>
+
+  <script src="./scene-simulator.js"></script>
+</body>
+</html>

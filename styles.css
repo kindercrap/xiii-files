@@ -393,6 +393,24 @@ main { max-width: 1480px; margin: auto; padding: 0 24px 48px; }
 }
 .app-tab:hover { color: var(--text); background: #122a43; }
 .app-tab.active { color: #06131d; border-color: var(--accent); background: var(--accent); }
+.app-tab-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+.scene-page-header { align-items: center; }
+.scene-page-header .scene-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid #34363b;
+  color: #d7d9df;
+  background: #0e0f11;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.scene-page-header .scene-back-link:hover { border-color: var(--accent); color: var(--accent); }
+.scene-page-main { max-width: 1480px; }
 
 .battle-header {
   display: flex;
