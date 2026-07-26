@@ -2,7 +2,7 @@ const sceneSimulatorState = {
   data: null,
   levels: {},
   view: "enabled",
-  enabledFactions: new Set(["ccg", "anteiku", "aogiri", "re", "no-org"]),
+  enabledFactions: new Set(["all", "ccg", "anteiku", "aogiri", "re", "no-org"]),
   query: "",
   sort: "max-cp",
   teamSize: 5,
@@ -75,7 +75,7 @@ function saveSceneSimulatorState() {
   localStorage.setItem("xiii-scene-levels", JSON.stringify(sceneSimulatorState.levels));
   localStorage.setItem("xiii-scene-team-size", String(sceneSimulatorState.teamSize));
   localStorage.setItem("xiii-scene-view", sceneSimulatorState.view);
-  localStorage.setItem("xiii-scene-enabled-factions", JSON.stringify([...sceneSimulatorState.enabledFactions]));
+  localStorage.setItem("xiii-scene-enabled-groups", JSON.stringify([...sceneSimulatorState.enabledFactions]));
 }
 
 function sceneUsageSummary() {
@@ -109,8 +109,8 @@ function filteredScenes() {
   const query = sceneSimulatorState.query.toLowerCase();
   const scenes = sceneSimulatorState.data.scenes.filter(scene => {
     const categoryMatch = sceneSimulatorState.view === "all"
-      ? scene.category === "all"
-      : scene.category === "all" || sceneSimulatorState.enabledFactions.has(scene.category);
+      ? scene.category === "all" && sceneSimulatorState.enabledFactions.has("all")
+      : sceneSimulatorState.enabledFactions.has(scene.category);
     const queryMatch = !query || `${scene.id} ${scene.artKey} ${scene.unlock} ${scene.categoryLabel} ${scene.stat}`.toLowerCase().includes(query);
     return categoryMatch && queryMatch;
   });
@@ -215,11 +215,15 @@ async function initializeSceneSimulator() {
     sceneSimulatorState.teamSize = Math.max(1, Math.min(5, Number(localStorage.getItem("xiii-scene-team-size")) || 5));
     sceneSimulatorState.view = localStorage.getItem("xiii-scene-view") === "all" ? "all" : "enabled";
     try {
-      const savedFactions = JSON.parse(localStorage.getItem("xiii-scene-enabled-factions") || "null");
-      const allowedFactions = new Set(["ccg", "anteiku", "aogiri", "re", "no-org"]);
-      if (Array.isArray(savedFactions)) sceneSimulatorState.enabledFactions = new Set(savedFactions.filter(faction => allowedFactions.has(faction)));
+      const savedGroups = localStorage.getItem("xiii-scene-enabled-groups");
+      const savedFactions = JSON.parse(savedGroups ?? localStorage.getItem("xiii-scene-enabled-factions") ?? "null");
+      const allowedFactions = new Set(["all", "ccg", "anteiku", "aogiri", "re", "no-org"]);
+      if (Array.isArray(savedFactions)) {
+        sceneSimulatorState.enabledFactions = new Set(savedFactions.filter(faction => allowedFactions.has(faction)));
+        if (savedGroups === null) sceneSimulatorState.enabledFactions.add("all");
+      }
     } catch {
-      sceneSimulatorState.enabledFactions = new Set(["ccg", "anteiku", "aogiri", "re", "no-org"]);
+      sceneSimulatorState.enabledFactions = new Set(["all", "ccg", "anteiku", "aogiri", "re", "no-org"]);
     }
     document.querySelector("#scene-team-size").value = String(sceneSimulatorState.teamSize);
 
@@ -249,7 +253,7 @@ async function initializeSceneSimulator() {
         button.setAttribute("aria-pressed", String(active));
       });
       const count = sceneSimulatorState.enabledFactions.size;
-      document.querySelector("#scene-faction-summary").textContent = `${count} of 5 factions enabled · Used by All Enabled Scenes`;
+      document.querySelector("#scene-faction-summary").textContent = `${count} of 6 groups enabled · Used by All Enabled Scenes`;
     };
     renderFactionControls();
     document.querySelector("#scene-faction-filters").addEventListener("click", event => {
@@ -263,7 +267,7 @@ async function initializeSceneSimulator() {
       renderSceneGrid();
     });
     document.querySelector("#scene-enable-all").addEventListener("click", () => {
-      sceneSimulatorState.enabledFactions = new Set(["ccg", "anteiku", "aogiri", "re", "no-org"]);
+      sceneSimulatorState.enabledFactions = new Set(["all", "ccg", "anteiku", "aogiri", "re", "no-org"]);
       saveSceneSimulatorState();
       renderFactionControls();
       renderSceneGrid();
