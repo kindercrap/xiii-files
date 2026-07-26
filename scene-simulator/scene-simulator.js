@@ -1,6 +1,41 @@
 const SCENE_TAB_ORDER = ["all", "anteiku", "no-org", "aogiri", "ccg"];
 const SCENE_TAB_LABELS = { all: "All Characters", anteiku: "Anteiku", "no-org": "No Org", aogiri: "Aogiri Tree", ccg: "CCG" };
 const SCENE_TAB_SET = new Set(SCENE_TAB_ORDER);
+const SCENE_TOUR_STORAGE_KEY = "xiii-scene-tour-seen-v1";
+
+const sceneTourSteps = [
+  {
+    eyebrow: "Quick introduction",
+    title: "Welcome to the Scene Simulator",
+    description: "Learn how to compare upgrades and spend Scene Score where it gives your team the most Combat Power."
+  },
+  {
+    target: ".scene-wallet",
+    eyebrow: "Track your plan",
+    title: "Score used and CP gained",
+    description: "These totals update as you enhance Scenes. Each Score currency stays separate, while Team CP gained shows the combined benefit of your current plan."
+  },
+  {
+    target: ".scene-tab-control",
+    eyebrow: "Choose your collection",
+    title: "Scene tabs and active factions",
+    description: "Select an in-game Scene tab, deactivate collections you do not use, or enable “Show all scenes” to compare every active tab together."
+  },
+  {
+    target: ".scene-controls",
+    eyebrow: "Find the best upgrade",
+    title: "Search, sort, and match your team",
+    description: "Sort by maximum CP or CP per Score, search Scene IDs and unlock conditions, then set how many matching units receive the stat bonus."
+  },
+  {
+    target: ".scene-grid .scene-card",
+    eyebrow: "Enhance a Scene",
+    title: "Open any Scene box node",
+    description: "Each card shows its current stat, CP gained, next-upgrade value, and required Score. Open a card to inspect the full N-to-LR path and enhance it."
+  }
+];
+
+const sceneTourState = { index: 0, restoreFocus: null, layoutTimer: 0 };
 
 const sceneSimulatorState = {
   data: null,
@@ -109,6 +144,112 @@ function renderSceneWallet() {
   document.querySelector("#scene-aogiri-score-used").textContent = formatNumber(summary.costs["20339"] || 0);
   document.querySelector("#scene-total-cp").textContent = `+${formatNumber(summary.cp)} CP`;
   document.querySelector("#scene-enhanced-count").textContent = `${summary.enhanced} enhanced scene${summary.enhanced === 1 ? "" : "s"}`;
+}
+
+function sceneTourElement(selector) {
+  return selector ? document.querySelector(selector) : null;
+}
+
+function layoutSceneTour() {
+  const layer = document.querySelector("#scene-tour");
+  if (!layer || layer.hidden) return;
+  const step = sceneTourSteps[sceneTourState.index];
+  const target = sceneTourElement(step.target);
+  const highlight = layer.querySelector(".scene-tour-highlight");
+  const card = layer.querySelector(".scene-tour-card");
+  layer.classList.toggle("centered", !target);
+  if (!target) {
+    highlight.hidden = true;
+    card.style.removeProperty("top");
+    card.style.removeProperty("left");
+    return;
+  }
+
+  const rect = target.getBoundingClientRect();
+  const padding = 6;
+  highlight.hidden = false;
+  highlight.style.top = `${Math.max(8, rect.top - padding)}px`;
+  highlight.style.left = `${Math.max(8, rect.left - padding)}px`;
+  highlight.style.width = `${Math.min(window.innerWidth - 16, rect.width + padding * 2)}px`;
+  highlight.style.height = `${Math.min(window.innerHeight - 16, rect.height + padding * 2)}px`;
+
+  const cardRect = card.getBoundingClientRect();
+  const edge = 12;
+  let top = rect.bottom + 14;
+  if (top + cardRect.height > window.innerHeight - edge) top = rect.top - cardRect.height - 14;
+  top = Math.max(edge, Math.min(top, window.innerHeight - cardRect.height - edge));
+  const centeredLeft = rect.left + (rect.width - cardRect.width) / 2;
+  const left = Math.max(edge, Math.min(centeredLeft, window.innerWidth - cardRect.width - edge));
+  card.style.top = `${top}px`;
+  card.style.left = `${left}px`;
+}
+
+function renderSceneTourStep(scrollTarget = true) {
+  const layer = document.querySelector("#scene-tour");
+  if (!layer || layer.hidden) return;
+  const step = sceneTourSteps[sceneTourState.index];
+  const target = sceneTourElement(step.target);
+  document.querySelector("#scene-tour-step").textContent = `Step ${sceneTourState.index + 1} of ${sceneTourSteps.length}`;
+  document.querySelector("#scene-tour-progress-bar").style.width = `${((sceneTourState.index + 1) / sceneTourSteps.length) * 100}%`;
+  document.querySelector("#scene-tour-eyebrow").textContent = step.eyebrow;
+  document.querySelector("#scene-tour-title").textContent = step.title;
+  document.querySelector("#scene-tour-description").textContent = step.description;
+  document.querySelector("#scene-tour-back").disabled = sceneTourState.index === 0;
+  document.querySelector("#scene-tour-next").textContent = sceneTourState.index === sceneTourSteps.length - 1 ? "Start exploring" : "Next";
+  if (target && scrollTarget) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  window.clearTimeout(sceneTourState.layoutTimer);
+  requestAnimationFrame(() => requestAnimationFrame(layoutSceneTour));
+  sceneTourState.layoutTimer = window.setTimeout(layoutSceneTour, target && scrollTarget ? 350 : 0);
+}
+
+function finishSceneTour() {
+  const layer = document.querySelector("#scene-tour");
+  if (!layer || layer.hidden) return;
+  layer.hidden = true;
+  document.body.classList.remove("scene-tour-open-body");
+  window.clearTimeout(sceneTourState.layoutTimer);
+  try { localStorage.setItem(SCENE_TOUR_STORAGE_KEY, "1"); } catch {}
+  if (sceneTourState.restoreFocus?.focus) sceneTourState.restoreFocus.focus();
+}
+
+function openSceneTour() {
+  const layer = document.querySelector("#scene-tour");
+  if (!layer) return;
+  const modal = document.querySelector("#scene-simulator-modal");
+  if (modal?.open) modal.close();
+  sceneTourState.restoreFocus = document.activeElement;
+  sceneTourState.index = 0;
+  layer.hidden = false;
+  document.body.classList.add("scene-tour-open-body");
+  renderSceneTourStep(false);
+  document.querySelector("#scene-tour-next").focus();
+}
+
+function initializeSceneTour() {
+  document.querySelector("#scene-tour-open").addEventListener("click", openSceneTour);
+  document.querySelector("#scene-tour-skip").addEventListener("click", finishSceneTour);
+  document.querySelector("#scene-tour-back").addEventListener("click", () => {
+    if (sceneTourState.index === 0) return;
+    sceneTourState.index -= 1;
+    renderSceneTourStep();
+  });
+  document.querySelector("#scene-tour-next").addEventListener("click", () => {
+    if (sceneTourState.index === sceneTourSteps.length - 1) {
+      finishSceneTour();
+      return;
+    }
+    sceneTourState.index += 1;
+    renderSceneTourStep();
+  });
+  window.addEventListener("resize", layoutSceneTour);
+  window.addEventListener("scroll", layoutSceneTour, { passive: true });
+  document.addEventListener("keydown", event => {
+    const layer = document.querySelector("#scene-tour");
+    if (!layer || layer.hidden) return;
+    if (event.key === "Escape") finishSceneTour();
+    else if (event.key === "ArrowRight") document.querySelector("#scene-tour-next").click();
+    else if (event.key === "ArrowLeft") document.querySelector("#scene-tour-back").click();
+  });
 }
 
 function filteredScenes() {
@@ -328,6 +469,10 @@ async function initializeSceneSimulator() {
       if (event.target === modal) modal.close();
     });
     renderSceneGrid();
+    initializeSceneTour();
+    let tutorialSeen = false;
+    try { tutorialSeen = localStorage.getItem(SCENE_TOUR_STORAGE_KEY) === "1"; } catch {}
+    if (!tutorialSeen) window.setTimeout(openSceneTour, 350);
   } catch (error) {
     grid.innerHTML = `<div class="scene-loading error">Could not load Scene data: ${escapeHtml(error.message)}</div>`;
   }
