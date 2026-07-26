@@ -326,6 +326,7 @@ function renderSceneModal(sceneId = sceneSimulatorState.activeId) {
     <section class="scene-required-score"><span>${step.max ? "Enhancement complete" : "Scene Score needed"}</span><div>${sceneCostMarkup(step.costs)}</div></section>
     <div class="scene-modal-actions">
       <button type="button" data-scene-reset="${escapeHtml(scene.id)}" ${level === 1 ? "disabled" : ""}>Reset this Scene</button>
+      <button class="undo" type="button" data-scene-undo="${escapeHtml(scene.id)}" ${level === 1 ? "disabled" : ""}>Undo 1 Level</button>
       <button type="button" data-scene-max="${escapeHtml(scene.id)}" ${step.max ? "disabled" : ""}>Enhance to LR</button>
       <button class="primary" type="button" data-scene-enhance="${escapeHtml(scene.id)}" ${step.max ? "disabled" : ""}>${step.max ? "MAX ENHANCEMENT" : "ENHANCE"}</button>
     </div>
@@ -450,6 +451,7 @@ async function initializeSceneSimulator() {
     document.querySelector("#scene-modal-content").addEventListener("click", event => {
       const enhance = event.target.closest("[data-scene-enhance]");
       const max = event.target.closest("[data-scene-max]");
+      const undo = event.target.closest("[data-scene-undo]");
       const reset = event.target.closest("[data-scene-reset]");
       if (enhance) {
         const scene = sceneSimulatorState.data.scenes.find(item => item.id === enhance.dataset.sceneEnhance);
@@ -459,6 +461,12 @@ async function initializeSceneSimulator() {
         const scene = sceneSimulatorState.data.scenes.find(item => item.id === max.dataset.sceneMax);
         updateSceneLevel(scene.id, scene.maxLevel);
         status.textContent = `${scene.id} enhanced to LR.`;
+      } else if (undo) {
+        const scene = sceneSimulatorState.data.scenes.find(item => item.id === undo.dataset.sceneUndo);
+        const targetLevel = Math.max(1, sceneCurrentLevel(scene) - 1);
+        const targetRank = scene.levels[targetLevel - 1].rank;
+        updateSceneLevel(scene.id, targetLevel);
+        status.textContent = `${scene.id} reverted one enhancement level to ${targetRank}. Used Score and CP recalculated.`;
       } else if (reset) {
         updateSceneLevel(reset.dataset.sceneReset, 1);
         status.textContent = `${reset.dataset.sceneReset} reset to N.`;
