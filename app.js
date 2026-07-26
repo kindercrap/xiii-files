@@ -912,6 +912,11 @@ function sceneArtVariant(scene) {
   return [...scene.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 8;
 }
 
+function sceneArtworkMarkup(scene, loading = "lazy") {
+  if (!scene.image) return "";
+  return `<img class="scene-art-image" src="${escapeHtml(scene.image)}" alt="" loading="${loading}" decoding="async" onerror="this.hidden=true">`;
+}
+
 function saveSceneSimulatorState() {
   localStorage.setItem("xiii-scene-levels", JSON.stringify(sceneSimulatorState.levels));
   localStorage.setItem("xiii-scene-team-size", String(sceneSimulatorState.teamSize));
@@ -972,7 +977,7 @@ function renderSceneGrid() {
     const efficiency = sceneNextEfficiency(scene);
     return `<article class="scene-card ${level > 1 ? "enhanced" : ""}" data-scene-id="${escapeHtml(scene.id)}">
       <button type="button" class="scene-card-button" data-scene-open="${escapeHtml(scene.id)}" aria-label="Open ${escapeHtml(scene.id)} enhancement details">
-        <div class="scene-card-art art-${sceneArtVariant(scene)}"><span>${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em><b>UNLOCKED</b></div>
+        <div class="scene-card-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene)}<span>${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em><b>UNLOCKED</b></div>
         <div class="scene-card-body">
           <div class="scene-card-title"><span>${escapeHtml(scene.categoryLabel)}</span><strong>${escapeHtml(scene.id)}</strong></div>
           <div class="scene-stat-line"><b>${escapeHtml(scene.stat)} +${formatNumber(step.value)}</b><span>Lv ${level}/${scene.maxLevel}</span></div>
@@ -1000,7 +1005,7 @@ function renderSceneModal(sceneId = sceneSimulatorState.activeId) {
   const content = document.querySelector("#scene-modal-content");
   content.innerHTML = `
     <header class="scene-modal-header">
-      <div class="scene-modal-art art-${sceneArtVariant(scene)}"><span>${escapeHtml(step.rank)}</span><strong>${escapeHtml(scene.id)}</strong><small>${escapeHtml(scene.artKey)}</small></div>
+      <div class="scene-modal-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene, "eager")}<span>${escapeHtml(step.rank)}</span><strong>${escapeHtml(scene.id)}</strong><small>${escapeHtml(scene.artKey)}</small></div>
       <div><p class="eyebrow">${escapeHtml(scene.categoryLabel)} · UNLOCKED</p><h2>${escapeHtml(scene.id)} Enhancement</h2><p>${escapeHtml(scene.unlock)}</p></div>
     </header>
     <section class="scene-upgrade-focus ${step.max ? "max" : ""}">

@@ -1799,9 +1799,11 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-card-button { display: block; width: 100%; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
 .scene-card-art,
 .scene-modal-art { position: relative; isolation: isolate; overflow: hidden; background: #24242a; }
-.scene-card-art { height: 108px; border-bottom: 1px solid #4e4d50; }
+.scene-card-art { height: 122px; border-bottom: 1px solid #4e4d50; }
+.scene-art-image { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .28s ease, filter .28s ease; }
+.scene-card:hover .scene-art-image { transform: scale(1.025); filter: saturate(1.08) contrast(1.03); }
 .scene-card-art::before,
-.scene-modal-art::before { content: ""; position: absolute; inset: -25%; z-index: -2; opacity: .9; transform: rotate(-12deg); background: linear-gradient(135deg, transparent 35%, #ffffff12 36% 46%, transparent 47%), radial-gradient(circle at 30% 30%, #ffffff21, transparent 35%); }
+.scene-modal-art::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, #0000000a 35%, #000000c4 100%); }
 .scene-card-art::after,
 .scene-modal-art::after { content: ""; position: absolute; right: -12%; bottom: -70%; z-index: -1; width: 85%; aspect-ratio: 1; border: 18px solid #ffffff12; border-radius: 50%; box-shadow: 0 0 0 18px #00000025, 0 0 0 34px #ffffff0a; }
 .scene-card-art.art-0, .scene-modal-art.art-0 { background: linear-gradient(145deg, #252e46, #765841); }
@@ -1812,9 +1814,9 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-card-art.art-5, .scene-modal-art.art-5 { background: linear-gradient(145deg, #2e2020, #7d3530); }
 .scene-card-art.art-6, .scene-modal-art.art-6 { background: linear-gradient(145deg, #1c3028, #4d7957); }
 .scene-card-art.art-7, .scene-modal-art.art-7 { background: linear-gradient(145deg, #30313a, #666875); }
-.scene-card-art > span { position: absolute; top: 8px; left: 9px; color: #f2f2f4; font: italic 800 22px Georgia, serif; text-shadow: 0 2px 2px #000; }
-.scene-card-art > em { position: absolute; left: 12px; bottom: 10px; color: #ffffffb0; font-size: 9px; font-style: normal; font-weight: 700; letter-spacing: .08em; }
-.scene-card-art > b { position: absolute; top: 8px; right: 8px; padding: 3px 5px; color: #09140f; background: #6de0a9; font-size: 7px; letter-spacing: .08em; }
+.scene-card-art > span { position: absolute; top: 8px; left: 9px; z-index: 2; color: #f2f2f4; font: italic 800 22px Georgia, serif; text-shadow: 0 2px 2px #000; }
+.scene-card-art > em { position: absolute; left: 12px; bottom: 10px; z-index: 2; color: #fff; font-size: 9px; font-style: normal; font-weight: 700; letter-spacing: .08em; text-shadow: 0 1px 3px #000; }
+.scene-card-art > b { position: absolute; top: 8px; right: 8px; z-index: 2; padding: 3px 5px; color: #09140f; background: #6de0a9; font-size: 7px; letter-spacing: .08em; }
 .scene-card-body { padding: 9px 10px 10px; }
 .scene-card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .scene-card-title > span { color: #aaaeb6; font-size: 9px; }
@@ -1855,9 +1857,9 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-modal-shell > .modal-close { top: 13px; right: 13px; z-index: 5; }
 .scene-modal-header { display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: 16px; align-items: center; padding: 0 50px 14px 0; border-bottom: 1px solid #343239; }
 .scene-modal-art { height: 128px; border: 2px solid #b28c4a; }
-.scene-modal-art > span { position: absolute; top: 9px; left: 10px; font: italic 800 30px Georgia, serif; }
-.scene-modal-art > strong { position: absolute; left: 12px; bottom: 27px; font-size: 16px; }
-.scene-modal-art > small { position: absolute; left: 12px; bottom: 10px; color: #ffffffa0; }
+.scene-modal-art > span { position: absolute; top: 9px; left: 10px; z-index: 2; font: italic 800 30px Georgia, serif; text-shadow: 0 2px 3px #000; }
+.scene-modal-art > strong { position: absolute; left: 12px; bottom: 27px; z-index: 2; font-size: 16px; text-shadow: 0 2px 3px #000; }
+.scene-modal-art > small { position: absolute; left: 12px; bottom: 10px; z-index: 2; color: #fff; text-shadow: 0 1px 3px #000; }
 .scene-modal-header h2 { margin: 3px 0 6px; font-size: 23px; }
 .scene-modal-header p:last-child { margin: 0; color: #9fa2a9; font-size: 10px; }
 .scene-upgrade-focus { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 1px; margin-top: 10px; border: 1px solid #3b3939; background: #3b3939; }
