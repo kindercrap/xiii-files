@@ -52,6 +52,7 @@ const sceneSimulatorState = {
 
 const numberFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const formatNumber = value => numberFormatter.format(Math.round(Number(value) || 0));
+const sceneRankClass = rank => String(rank).toLowerCase().replace("+", "-plus");
 const escapeHtml = value => String(value ?? "").replace(/[&<>'"]/g, character => ({
   "&": "&amp;",
   "<": "&lt;",
@@ -157,7 +158,7 @@ function renderSceneRankSummary() {
   });
   document.querySelector("#scene-rank-total").textContent = `${formatNumber(scenes.length)} total`;
   document.querySelector("#scene-rank-counts").innerHTML = SCENE_RANK_ORDER.map(rank => {
-    const rankClass = rank.toLowerCase().replace("+", "-plus");
+    const rankClass = sceneRankClass(rank);
     return `<div class="scene-rank-count rank-${rankClass}"><span>${rank}</span><strong>${formatNumber(counts[rank])}</strong></div>`;
   }).join("");
 }
@@ -298,7 +299,7 @@ function renderSceneGrid() {
     const efficiency = sceneNextEfficiency(scene);
     return `<article class="scene-card ${level > 1 ? "enhanced" : ""}" data-scene-id="${escapeHtml(scene.id)}">
       <button type="button" class="scene-card-button" data-scene-open="${escapeHtml(scene.id)}" aria-label="Open ${escapeHtml(scene.id)} enhancement details">
-        <div class="scene-card-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene)}<span>${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em><b>UNLOCKED</b></div>
+        <div class="scene-card-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene)}<span class="scene-rank-badge rank-${sceneRankClass(step.rank)}">${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em><b>UNLOCKED</b></div>
         <div class="scene-card-body">
           <div class="scene-card-title"><span class="scene-faction-badge scene-faction-${escapeHtml(scene.category)}">${escapeHtml(scene.categoryLabel)}</span><strong>${escapeHtml(scene.id)}</strong></div>
           <div class="scene-stat-line"><b>${escapeHtml(scene.stat)} +${formatNumber(step.value)}</b><span>Lv ${level}/${scene.maxLevel}</span></div>
@@ -325,7 +326,7 @@ function renderSceneModal(sceneId = sceneSimulatorState.activeId) {
   const efficiency = sceneNextEfficiency(scene);
   document.querySelector("#scene-modal-content").innerHTML = `
     <header class="scene-modal-header">
-      <div class="scene-modal-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene, "eager")}<span>${escapeHtml(step.rank)}</span><strong>${escapeHtml(scene.id)}</strong><small>${escapeHtml(scene.artKey)}</small></div>
+      <div class="scene-modal-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene, "eager")}<span class="scene-rank-badge rank-${sceneRankClass(step.rank)}">${escapeHtml(step.rank)}</span><strong>${escapeHtml(scene.id)}</strong><small>${escapeHtml(scene.artKey)}</small></div>
       <div><p class="eyebrow">${escapeHtml(scene.categoryLabel)} · UNLOCKED</p><h2>${escapeHtml(scene.id)} Enhancement</h2><p>${escapeHtml(scene.unlock)}</p></div>
     </header>
     <section class="scene-upgrade-focus ${step.max ? "max" : ""}">

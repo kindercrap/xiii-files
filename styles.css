@@ -1860,7 +1860,12 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-card-art.art-5, .scene-modal-art.art-5 { background: linear-gradient(145deg, #2e2020, #7d3530); }
 .scene-card-art.art-6, .scene-modal-art.art-6 { background: linear-gradient(145deg, #1c3028, #4d7957); }
 .scene-card-art.art-7, .scene-modal-art.art-7 { background: linear-gradient(145deg, #30313a, #666875); }
-.scene-card-art > span { position: absolute; top: 8px; left: 9px; z-index: 2; color: #f2f2f4; font: italic 800 22px Georgia, serif; text-shadow: 0 2px 2px #000; }
+.scene-rank-badge { position: absolute; top: 8px; left: 9px; z-index: 2; min-width: 38px; padding: 3px 7px; border: 1px solid currentColor; border-left-width: 3px; border-radius: 2px; color: #d8dbe2; background: #08090be6; font: italic 800 15px Georgia, serif; line-height: 1; text-align: center; text-shadow: none; box-shadow: 0 2px 8px #0009; }
+.scene-rank-badge.rank-r, .scene-rank-badge.rank-r-plus { color: #7ebcff; }
+.scene-rank-badge.rank-sr, .scene-rank-badge.rank-sr-plus { color: #c692ff; }
+.scene-rank-badge.rank-ssr, .scene-rank-badge.rank-ssr-plus { color: #f0c15e; }
+.scene-rank-badge.rank-ur, .scene-rank-badge.rank-ur-plus { color: #ff8295; }
+.scene-rank-badge.rank-lr { color: #63e2ac; background: #0a1d16e8; }
 .scene-card-art > em { position: absolute; left: 12px; bottom: 10px; z-index: 2; color: #fff; font-size: 9px; font-style: normal; font-weight: 700; letter-spacing: .08em; text-shadow: 0 1px 3px #000; }
 .scene-card-art > b { position: absolute; top: 8px; right: 8px; z-index: 2; padding: 3px 5px; color: #09140f; background: #6de0a9; font-size: 7px; letter-spacing: .08em; }
 .scene-card-body { padding: 9px 10px 10px; }
@@ -1934,7 +1939,7 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-modal-shell > .modal-close { top: 13px; right: 13px; z-index: 5; }
 .scene-modal-header { display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: 16px; align-items: center; padding: 0 50px 14px 0; border-bottom: 1px solid #343239; }
 .scene-modal-art { height: 128px; border: 2px solid #b28c4a; }
-.scene-modal-art > span { position: absolute; top: 9px; left: 10px; z-index: 2; font: italic 800 30px Georgia, serif; text-shadow: 0 2px 3px #000; }
+.scene-modal-art > .scene-rank-badge { top: 9px; left: 10px; min-width: 50px; padding: 4px 9px; font-size: 22px; }
 .scene-modal-art > strong { position: absolute; left: 12px; bottom: 27px; z-index: 2; font-size: 16px; text-shadow: 0 2px 3px #000; }
 .scene-modal-art > small { position: absolute; left: 12px; bottom: 10px; z-index: 2; color: #fff; text-shadow: 0 1px 3px #000; }
 .scene-modal-header h2 { margin: 3px 0 6px; font-size: 23px; }
