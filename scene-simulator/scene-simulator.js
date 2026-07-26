@@ -315,7 +315,7 @@ function renderSceneGrid() {
     const recommendationRank = recommendations.get(scene.id);
     return `<article class="scene-card ${level > 1 ? "enhanced" : ""}" data-scene-id="${escapeHtml(scene.id)}">
       <button type="button" class="scene-card-button" data-scene-open="${escapeHtml(scene.id)}" aria-label="Open ${escapeHtml(scene.id)} enhancement details">
-        <div class="scene-card-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene)}<span class="scene-rank-badge rank-${sceneRankClass(step.rank)}">${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em><b>UNLOCKED</b>${recommendationRank ? `<mark class="scene-value-rank value-rank-${recommendationRank}" title="Top ${recommendationRank} next enhancement by Team CP gained per Score in the active view">#${recommendationRank} RECOMMENDED</mark>` : ""}</div>
+        <div class="scene-card-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene)}<span class="scene-rank-badge rank-${sceneRankClass(step.rank)}">${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em>${recommendationRank ? `<mark class="scene-value-rank value-rank-${recommendationRank}" title="Top ${recommendationRank} next enhancement by Team CP gained per Score in the active view">#${recommendationRank} RECOMMENDED</mark>` : ""}</div>
         <div class="scene-card-body">
           <div class="scene-card-title"><span class="scene-faction-badge scene-faction-${escapeHtml(scene.category)}">${escapeHtml(scene.categoryLabel)}</span><strong>${escapeHtml(scene.id)}</strong></div>
           <div class="scene-stat-line"><b>${escapeHtml(scene.stat)} +${formatNumber(step.value)}</b><span>Lv ${level}/${scene.maxLevel}</span></div>

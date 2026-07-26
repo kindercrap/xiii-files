@@ -1869,11 +1869,13 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-rank-badge.rank-ur, .scene-rank-badge.rank-ur-plus { color: #ff8295; }
 .scene-rank-badge.rank-lr { color: #63e2ac; background: #0a1d16e8; }
 .scene-card-art > em { position: absolute; left: 12px; bottom: 10px; z-index: 2; color: #fff; font-size: 9px; font-style: normal; font-weight: 700; letter-spacing: .08em; text-shadow: 0 1px 3px #000; }
-.scene-card-art > b { position: absolute; top: 8px; right: 8px; z-index: 2; padding: 3px 5px; color: #09140f; background: #6de0a9; font-size: 7px; letter-spacing: .08em; }
-.scene-value-rank { position: absolute; right: 8px; bottom: 8px; z-index: 3; margin: 0; padding: 4px 7px; border: 1px solid currentColor; border-radius: 2px; color: #8edcf8; background: #08151be8; font-size: 7px; font-weight: 900; letter-spacing: .05em; line-height: 1; text-transform: uppercase; box-shadow: 0 2px 9px #000a; }
-.scene-value-rank.value-rank-1 { color: #ffd66e; background: #2b2008eb; box-shadow: 0 0 12px #e8b85b66, 0 2px 9px #000a; }
-.scene-value-rank.value-rank-2 { color: #e2e7ee; background: #25282deb; }
-.scene-value-rank.value-rank-3 { color: #e4a66d; background: #2b1a0eeb; }
+.scene-value-rank { position: absolute; right: 0; bottom: 9px; z-index: 3; margin: 0; padding: 6px 12px 6px 18px; border: 0; border-radius: 0; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); color: #fff; background: linear-gradient(105deg, #00c2ff, #5965f3, #a855f7, #ec4899); background-size: 220% 100%; font-size: 7px; font-weight: 900; letter-spacing: .06em; line-height: 1; text-transform: uppercase; text-shadow: 0 1px 2px #0008; box-shadow: 0 3px 12px #000b; animation: sceneRibbonFlow 5s ease-in-out infinite alternate; }
+.scene-value-rank.value-rank-1 { background-image: linear-gradient(105deg, #ffb703, #ff5a5f, #ec4899, #7c3aed); box-shadow: 0 0 16px #ffb70366, 0 3px 12px #000b; }
+.scene-value-rank.value-rank-2 { background-image: linear-gradient(105deg, #dce8f5, #70a1ff, #00c2ff, #6476ff); }
+.scene-value-rank.value-rank-3 { background-image: linear-gradient(105deg, #ffb15c, #ff6b4a, #f43f5e, #d946ef); }
+.scene-value-rank.value-rank-4 { background-image: linear-gradient(105deg, #00c2ff, #4d7cff, #8b5cf6, #d946ef); }
+.scene-value-rank.value-rank-5 { background-image: linear-gradient(105deg, #10b981, #06b6d4, #3b82f6, #6366f1); }
+@keyframes sceneRibbonFlow { from { background-position: 0 50%; } to { background-position: 100% 50%; } }
 .scene-card-body { padding: 9px 10px 10px; }
 .scene-card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .scene-faction-badge { display: inline-flex; align-items: center; gap: 5px; min-height: 20px; padding: 2px 7px; border: 1px solid currentColor; border-radius: 2px; font-size: 8px; font-weight: 800; letter-spacing: .04em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
@@ -2015,4 +2017,5 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 
 @media (prefers-reduced-motion: reduce) {
   .scene-tour-highlight, .scene-tour-progress b { transition: none; }
+  .scene-value-rank { animation: none; }
 }
