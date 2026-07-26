@@ -1796,7 +1796,7 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-tab-control > span, .scene-controls label > span { color: #777b84; font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .scene-controls input,
 .scene-controls select { min-width: 0; height: 34px; padding: 0 9px; border: 1px solid #3a3c43; border-radius: 0; color: #e9e9ed; background: #08090b; }
-.scene-tab-list { display: grid; grid-template-columns: repeat(5, minmax(135px, 1fr)); gap: 3px; overflow-x: auto; }
+.scene-tab-list { display: grid; grid-template-columns: repeat(6, minmax(120px, 1fr)); gap: 3px; overflow-x: auto; }
 .scene-tab-item { display: grid; grid-template-rows: 36px 24px; min-width: 135px; border: 1px solid #34363c; background: #111216; opacity: .45; transition: opacity .15s ease, border-color .15s ease, background-color .15s ease; }
 .scene-tab-item.enabled { opacity: 1; }
 .scene-tab-item.selected { border-color: var(--scene-gold); background: #211a0e; box-shadow: inset 0 2px var(--scene-gold); }
@@ -1854,6 +1854,7 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-faction-badge { display: inline-flex; align-items: center; gap: 5px; min-height: 20px; padding: 2px 7px; border: 1px solid currentColor; border-radius: 2px; font-size: 8px; font-weight: 800; letter-spacing: .04em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
 .scene-faction-badge::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px currentColor; content: ""; }
 .scene-faction-all { color: #f4cf7b; background: #2b210f; }
+.scene-faction-re { color: #8ee6e2; background: #102d2c; }
 .scene-faction-ccg { color: #91d2ff; background: #10283a; }
 .scene-faction-anteiku { color: #81e3aa; background: #102b1c; }
 .scene-faction-aogiri { color: #ff98a8; background: #32131a; }
@@ -1963,7 +1964,7 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
   .scene-data-badge { font-size: 7px; }
   .scene-wallet { grid-template-columns: 1fr 1fr; }.scene-wallet .scene-wallet-cp { grid-column: 1 / -1; }
   .scene-controls { grid-template-columns: 1fr; }
-  .scene-tab-list { grid-template-columns: repeat(5, minmax(130px, 1fr)); }
+  .scene-tab-list { grid-template-columns: repeat(6, minmax(125px, 1fr)); }
   .scene-tab-options { align-items: flex-start; flex-direction: column; gap: 3px; }
   .scene-cp-method { align-items: flex-start; flex-direction: column; gap: 4px; }
   .scene-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
