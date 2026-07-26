@@ -1,6 +1,7 @@
 const sceneSimulatorState = {
   data: null,
   levels: {},
+  view: "enabled",
   enabledFactions: new Set(["ccg", "anteiku", "aogiri", "re", "no-org"]),
   query: "",
   sort: "max-cp",
@@ -73,6 +74,7 @@ function sceneArtworkMarkup(scene, loading = "lazy") {
 function saveSceneSimulatorState() {
   localStorage.setItem("xiii-scene-levels", JSON.stringify(sceneSimulatorState.levels));
   localStorage.setItem("xiii-scene-team-size", String(sceneSimulatorState.teamSize));
+  localStorage.setItem("xiii-scene-view", sceneSimulatorState.view);
   localStorage.setItem("xiii-scene-enabled-factions", JSON.stringify([...sceneSimulatorState.enabledFactions]));
 }
 
@@ -106,7 +108,9 @@ function renderSceneWallet() {
 function filteredScenes() {
   const query = sceneSimulatorState.query.toLowerCase();
   const scenes = sceneSimulatorState.data.scenes.filter(scene => {
-    const categoryMatch = scene.category === "all" || sceneSimulatorState.enabledFactions.has(scene.category);
+    const categoryMatch = sceneSimulatorState.view === "all"
+      ? scene.category === "all"
+      : scene.category === "all" || sceneSimulatorState.enabledFactions.has(scene.category);
     const queryMatch = !query || `${scene.id} ${scene.artKey} ${scene.unlock} ${scene.categoryLabel} ${scene.stat}`.toLowerCase().includes(query);
     return categoryMatch && queryMatch;
   });
@@ -209,6 +213,7 @@ async function initializeSceneSimulator() {
       sceneSimulatorState.levels = {};
     }
     sceneSimulatorState.teamSize = Math.max(1, Math.min(5, Number(localStorage.getItem("xiii-scene-team-size")) || 5));
+    sceneSimulatorState.view = localStorage.getItem("xiii-scene-view") === "all" ? "all" : "enabled";
     try {
       const savedFactions = JSON.parse(localStorage.getItem("xiii-scene-enabled-factions") || "null");
       const allowedFactions = new Set(["ccg", "anteiku", "aogiri", "re", "no-org"]);
@@ -218,6 +223,24 @@ async function initializeSceneSimulator() {
     }
     document.querySelector("#scene-team-size").value = String(sceneSimulatorState.teamSize);
 
+    const viewButtons = [...document.querySelectorAll("[data-scene-view]")];
+    const renderViewControls = () => {
+      viewButtons.forEach(button => {
+        const active = button.dataset.sceneView === sceneSimulatorState.view;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    };
+    renderViewControls();
+    document.querySelector("#scene-view-filters").addEventListener("click", event => {
+      const button = event.target.closest("[data-scene-view]");
+      if (!button) return;
+      sceneSimulatorState.view = button.dataset.sceneView;
+      saveSceneSimulatorState();
+      renderViewControls();
+      renderSceneGrid();
+    });
+
     const factionButtons = [...document.querySelectorAll("[data-scene-faction]")];
     const renderFactionControls = () => {
       factionButtons.forEach(button => {
@@ -226,7 +249,7 @@ async function initializeSceneSimulator() {
         button.setAttribute("aria-pressed", String(active));
       });
       const count = sceneSimulatorState.enabledFactions.size;
-      document.querySelector("#scene-faction-summary").textContent = `${count} of 5 factions enabled · All Characters always included`;
+      document.querySelector("#scene-faction-summary").textContent = `${count} of 5 factions enabled · Used by All Enabled Scenes`;
     };
     renderFactionControls();
     document.querySelector("#scene-faction-filters").addEventListener("click", event => {

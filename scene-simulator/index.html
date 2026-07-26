@@ -42,17 +42,26 @@
       </section>
 
       <section class="scene-controls" aria-label="Scene filters and comparison settings">
-        <div class="scene-faction-control">
-          <span>Enabled factions</span>
-          <div id="scene-faction-filters" class="scene-category-filters" role="group" aria-label="Enabled Scene factions">
-            <button type="button" class="active" aria-pressed="true" data-scene-faction="ccg">CCG</button>
-            <button type="button" class="active" aria-pressed="true" data-scene-faction="anteiku">Anteiku</button>
-            <button type="button" class="active" aria-pressed="true" data-scene-faction="aogiri">Aogiri</button>
-            <button type="button" class="active" aria-pressed="true" data-scene-faction="re">:RE</button>
-            <button type="button" class="active" aria-pressed="true" data-scene-faction="no-org">No Org</button>
-            <button type="button" id="scene-enable-all">Enable all</button>
+        <div class="scene-filter-stack">
+          <div class="scene-view-control">
+            <span>Scene view</span>
+            <div id="scene-view-filters" class="scene-view-filters" role="group" aria-label="Scene view">
+              <button type="button" class="active" aria-pressed="true" data-scene-view="enabled">All Enabled Scenes</button>
+              <button type="button" aria-pressed="false" data-scene-view="all">All Characters</button>
+            </div>
           </div>
-          <small id="scene-faction-summary">5 of 5 factions enabled · All Characters always included</small>
+          <div class="scene-faction-control">
+            <span>Enabled factions</span>
+            <div id="scene-faction-filters" class="scene-category-filters" role="group" aria-label="Enabled Scene factions">
+              <button type="button" class="active" aria-pressed="true" data-scene-faction="ccg">CCG</button>
+              <button type="button" class="active" aria-pressed="true" data-scene-faction="anteiku">Anteiku</button>
+              <button type="button" class="active" aria-pressed="true" data-scene-faction="aogiri">Aogiri</button>
+              <button type="button" class="active" aria-pressed="true" data-scene-faction="re">:RE</button>
+              <button type="button" class="active" aria-pressed="true" data-scene-faction="no-org">No Org</button>
+              <button type="button" id="scene-enable-all">Enable all</button>
+            </div>
+            <small id="scene-faction-summary">5 of 5 factions enabled · Used by All Enabled Scenes</small>
+          </div>
         </div>
         <label class="scene-search"><span>Search</span><input id="scene-search" type="search" placeholder="Search unlock condition or Scene ID"></label>
         <label><span>Sort by</span><select id="scene-sort"><option value="max-cp" selected>Highest maximum CP</option><option value="next-efficiency">Best next CP / Score</option><option value="next-cp">Highest next CP gain</option><option value="max-efficiency">Best total CP / Score</option><option value="id">Scene ID</option></select></label>
