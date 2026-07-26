@@ -32,7 +32,7 @@ const sceneTourSteps = [
     target: ".scene-grid .scene-card",
     eyebrow: "Enhance a Scene",
     title: "Open any Scene box node",
-    description: "Each card shows its current stat, CP gained, next-upgrade value, and required Score. Open a card to inspect the full N-to-LR path and enhance it."
+    description: "Each card shows its current stat, CP gained, next-upgrade value, and required Score. Top 1–5 badges identify the best next CP per Score in your active view."
   }
 ];
 
@@ -93,6 +93,20 @@ function sceneNextEfficiency(scene) {
   const step = sceneCurrentStep(scene);
   const score = sceneScoreTotal(step?.costs);
   return score ? sceneNextCp(scene) / score : 0;
+}
+
+function sceneRecommendationRanks() {
+  const candidates = sceneSimulatorState.data.scenes.filter(scene => {
+    if (!SCENE_TAB_SET.has(scene.category) || sceneNextEfficiency(scene) <= 0) return false;
+    return sceneSimulatorState.showAllEnabled
+      ? sceneSimulatorState.enabledTabs.has(scene.category)
+      : scene.category === sceneSimulatorState.selectedTab && sceneSimulatorState.enabledTabs.has(scene.category);
+  });
+  candidates.sort((a, b) => sceneNextEfficiency(b) - sceneNextEfficiency(a)
+    || sceneNextCp(b) - sceneNextCp(a)
+    || b.totalCpPerUnit - a.totalCpPerUnit
+    || a.id.localeCompare(b.id, undefined, { numeric: true }));
+  return new Map(candidates.slice(0, 5).map((scene, index) => [scene.id, index + 1]));
 }
 
 function sceneCurrencyClass(itemId) {
@@ -291,15 +305,17 @@ function filteredScenes() {
 
 function renderSceneGrid() {
   const scenes = filteredScenes();
+  const recommendations = sceneRecommendationRanks();
   document.querySelector("#scene-result-count").textContent = `${scenes.length} scene${scenes.length === 1 ? "" : "s"}`;
   document.querySelector("#scene-grid").innerHTML = scenes.length ? scenes.map(scene => {
     const level = sceneCurrentLevel(scene);
     const step = sceneCurrentStep(scene);
     const nextCp = sceneNextCp(scene);
     const efficiency = sceneNextEfficiency(scene);
+    const recommendationRank = recommendations.get(scene.id);
     return `<article class="scene-card ${level > 1 ? "enhanced" : ""}" data-scene-id="${escapeHtml(scene.id)}">
       <button type="button" class="scene-card-button" data-scene-open="${escapeHtml(scene.id)}" aria-label="Open ${escapeHtml(scene.id)} enhancement details">
-        <div class="scene-card-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene)}<span class="scene-rank-badge rank-${sceneRankClass(step.rank)}">${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em><b>UNLOCKED</b></div>
+        <div class="scene-card-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene)}<span class="scene-rank-badge rank-${sceneRankClass(step.rank)}">${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em><b>UNLOCKED</b>${recommendationRank ? `<mark class="scene-value-rank value-rank-${recommendationRank}" title="Top ${recommendationRank} next enhancement by Team CP gained per Score in the active view">#${recommendationRank} RECOMMENDED</mark>` : ""}</div>
         <div class="scene-card-body">
           <div class="scene-card-title"><span class="scene-faction-badge scene-faction-${escapeHtml(scene.category)}">${escapeHtml(scene.categoryLabel)}</span><strong>${escapeHtml(scene.id)}</strong></div>
           <div class="scene-stat-line"><b>${escapeHtml(scene.stat)} +${formatNumber(step.value)}</b><span>Lv ${level}/${scene.maxLevel}</span></div>
