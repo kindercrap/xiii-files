@@ -1,7 +1,7 @@
 const sceneSimulatorState = {
   data: null,
   levels: {},
-  category: "all-scenes",
+  enabledFactions: new Set(["ccg", "anteiku", "aogiri", "re", "no-org"]),
   query: "",
   sort: "max-cp",
   teamSize: 5,
@@ -53,7 +53,7 @@ function sceneNextEfficiency(scene) {
 }
 
 function sceneCurrencyClass(itemId) {
-  return ({ "20278": "standard", "20336": "rare", "20338": "ccg", "20339": "aogiri", "20340": "anteiku" })[String(itemId)] || "other";
+  return ({ "20278": "standard", "20336": "rare", "20337": "no-org", "20338": "ccg", "20339": "aogiri", "20340": "anteiku" })[String(itemId)] || "other";
 }
 
 function sceneCostMarkup(costs = []) {
@@ -73,6 +73,7 @@ function sceneArtworkMarkup(scene, loading = "lazy") {
 function saveSceneSimulatorState() {
   localStorage.setItem("xiii-scene-levels", JSON.stringify(sceneSimulatorState.levels));
   localStorage.setItem("xiii-scene-team-size", String(sceneSimulatorState.teamSize));
+  localStorage.setItem("xiii-scene-enabled-factions", JSON.stringify([...sceneSimulatorState.enabledFactions]));
 }
 
 function sceneUsageSummary() {
@@ -94,6 +95,7 @@ function renderSceneWallet() {
   const summary = sceneUsageSummary();
   document.querySelector("#scene-score-used").textContent = `${formatNumber(summary.costs["20278"] || 0)} used`;
   document.querySelector("#scene-rare-score-used").textContent = `${formatNumber(summary.costs["20336"] || 0)} used`;
+  document.querySelector("#scene-no-org-score-used").textContent = `${formatNumber(summary.costs["20337"] || 0)} used`;
   document.querySelector("#scene-ccg-score-used").textContent = `${formatNumber(summary.costs["20338"] || 0)} used`;
   document.querySelector("#scene-anteiku-score-used").textContent = `${formatNumber(summary.costs["20340"] || 0)} used`;
   document.querySelector("#scene-aogiri-score-used").textContent = `${formatNumber(summary.costs["20339"] || 0)} used`;
@@ -104,7 +106,7 @@ function renderSceneWallet() {
 function filteredScenes() {
   const query = sceneSimulatorState.query.toLowerCase();
   const scenes = sceneSimulatorState.data.scenes.filter(scene => {
-    const categoryMatch = sceneSimulatorState.category === "all-scenes" || scene.category === sceneSimulatorState.category;
+    const categoryMatch = scene.category === "all" || sceneSimulatorState.enabledFactions.has(scene.category);
     const queryMatch = !query || `${scene.id} ${scene.artKey} ${scene.unlock} ${scene.categoryLabel} ${scene.stat}`.toLowerCase().includes(query);
     return categoryMatch && queryMatch;
   });
@@ -207,13 +209,40 @@ async function initializeSceneSimulator() {
       sceneSimulatorState.levels = {};
     }
     sceneSimulatorState.teamSize = Math.max(1, Math.min(5, Number(localStorage.getItem("xiii-scene-team-size")) || 5));
+    try {
+      const savedFactions = JSON.parse(localStorage.getItem("xiii-scene-enabled-factions") || "null");
+      const allowedFactions = new Set(["ccg", "anteiku", "aogiri", "re", "no-org"]);
+      if (Array.isArray(savedFactions)) sceneSimulatorState.enabledFactions = new Set(savedFactions.filter(faction => allowedFactions.has(faction)));
+    } catch {
+      sceneSimulatorState.enabledFactions = new Set(["ccg", "anteiku", "aogiri", "re", "no-org"]);
+    }
     document.querySelector("#scene-team-size").value = String(sceneSimulatorState.teamSize);
 
-    document.querySelector("#scene-category-filters").addEventListener("click", event => {
-      const button = event.target.closest("[data-scene-category]");
+    const factionButtons = [...document.querySelectorAll("[data-scene-faction]")];
+    const renderFactionControls = () => {
+      factionButtons.forEach(button => {
+        const active = sceneSimulatorState.enabledFactions.has(button.dataset.sceneFaction);
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      const count = sceneSimulatorState.enabledFactions.size;
+      document.querySelector("#scene-faction-summary").textContent = `${count} of 5 factions enabled · All Characters always included`;
+    };
+    renderFactionControls();
+    document.querySelector("#scene-faction-filters").addEventListener("click", event => {
+      const button = event.target.closest("[data-scene-faction]");
       if (!button) return;
-      sceneSimulatorState.category = button.dataset.sceneCategory;
-      document.querySelectorAll("[data-scene-category]").forEach(item => item.classList.toggle("active", item === button));
+      const faction = button.dataset.sceneFaction;
+      if (sceneSimulatorState.enabledFactions.has(faction)) sceneSimulatorState.enabledFactions.delete(faction);
+      else sceneSimulatorState.enabledFactions.add(faction);
+      saveSceneSimulatorState();
+      renderFactionControls();
+      renderSceneGrid();
+    });
+    document.querySelector("#scene-enable-all").addEventListener("click", () => {
+      sceneSimulatorState.enabledFactions = new Set(["ccg", "anteiku", "aogiri", "re", "no-org"]);
+      saveSceneSimulatorState();
+      renderFactionControls();
       renderSceneGrid();
     });
     document.querySelector("#scene-search").addEventListener("input", event => {

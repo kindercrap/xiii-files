@@ -28,12 +28,13 @@
           <h2 id="scene-page-title">Scene Enhancement Simulator</h2>
           <p>All included scenes are unlocked. Enhance them independently to compare stat gain, Combat Power, exact Scene Score cost, and CP value per Score.</p>
         </div>
-        <span class="scene-data-badge">77 SCENES · APK DATA</span>
+        <span class="scene-data-badge">91 SCENES · APK DATA</span>
       </header>
 
       <section class="scene-wallet" aria-label="Unlimited Scene Score inventory">
         <div><span>Scene Score</span><strong>∞</strong><small id="scene-score-used">0 used</small></div>
         <div><span>Rare Scene Score</span><strong>∞</strong><small id="scene-rare-score-used">0 used</small></div>
+        <div><span>No Org Scene Score</span><strong>∞</strong><small id="scene-no-org-score-used">0 used</small></div>
         <div><span>CCG Scene Score</span><strong>∞</strong><small id="scene-ccg-score-used">0 used</small></div>
         <div><span>Anteiku Scene Score</span><strong>∞</strong><small id="scene-anteiku-score-used">0 used</small></div>
         <div><span>Aogiri Scene Score</span><strong>∞</strong><small id="scene-aogiri-score-used">0 used</small></div>
@@ -41,13 +42,17 @@
       </section>
 
       <section class="scene-controls" aria-label="Scene filters and comparison settings">
-        <div id="scene-category-filters" class="scene-category-filters" role="group" aria-label="Scene category">
-          <button type="button" class="active" data-scene-category="all-scenes">All included</button>
-          <button type="button" data-scene-category="all">All Characters</button>
-          <button type="button" data-scene-category="ccg">CCG</button>
-          <button type="button" data-scene-category="anteiku">Anteiku</button>
-          <button type="button" data-scene-category="aogiri">Aogiri</button>
-          <button type="button" data-scene-category="re">:RE</button>
+        <div class="scene-faction-control">
+          <span>Enabled factions</span>
+          <div id="scene-faction-filters" class="scene-category-filters" role="group" aria-label="Enabled Scene factions">
+            <button type="button" class="active" aria-pressed="true" data-scene-faction="ccg">CCG</button>
+            <button type="button" class="active" aria-pressed="true" data-scene-faction="anteiku">Anteiku</button>
+            <button type="button" class="active" aria-pressed="true" data-scene-faction="aogiri">Aogiri</button>
+            <button type="button" class="active" aria-pressed="true" data-scene-faction="re">:RE</button>
+            <button type="button" class="active" aria-pressed="true" data-scene-faction="no-org">No Org</button>
+            <button type="button" id="scene-enable-all">Enable all</button>
+          </div>
+          <small id="scene-faction-summary">5 of 5 factions enabled · All Characters always included</small>
         </div>
         <label class="scene-search"><span>Search</span><input id="scene-search" type="search" placeholder="Search unlock condition or Scene ID"></label>
         <label><span>Sort by</span><select id="scene-sort"><option value="max-cp" selected>Highest maximum CP</option><option value="next-efficiency">Best next CP / Score</option><option value="next-cp">Highest next CP gain</option><option value="max-efficiency">Best total CP / Score</option><option value="id">Scene ID</option></select></label>
@@ -60,7 +65,7 @@
         <span>Per matching unit: <b>ATK × 1.1</b> · <b>DEF × 1.3</b> · <b>HP × 0.07</b>. Derived from 122 paired in-game stat/CP snapshots with 5.25 CP average error. Team CP multiplies by the matching-unit setting above.</span>
       </div>
 
-      <div class="scene-list-heading"><div><strong>Scene Box Nodes</strong><span id="scene-result-count">77 scenes</span></div><span>Click a box to inspect and enhance</span></div>
+      <div class="scene-list-heading"><div><strong>Scene Box Nodes</strong><span id="scene-result-count">91 scenes</span></div><span>Click a box to inspect and enhance</span></div>
       <section id="scene-grid" class="scene-grid" aria-label="Unlocked Scene collection nodes">
         <div class="scene-loading">Loading Scene Collection data…</div>
       </section>
