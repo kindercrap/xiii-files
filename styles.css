@@ -1789,8 +1789,9 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
   border: 1px solid #303035;
   background: #111216;
 }
-.scene-controls label, .scene-faction-control { display: grid; gap: 4px; }
-.scene-controls label > span, .scene-faction-control > span { color: #777b84; font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.scene-filter-stack { display: grid; gap: 8px; }
+.scene-controls label, .scene-faction-control, .scene-view-control { display: grid; gap: 4px; }
+.scene-controls label > span, .scene-faction-control > span, .scene-view-control > span { color: #777b84; font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .scene-faction-control > small { color: #777b84; font-size: 8px; }
 .scene-controls input,
 .scene-controls select { min-width: 0; height: 34px; padding: 0 9px; border: 1px solid #3a3c43; border-radius: 0; color: #e9e9ed; background: #08090b; }
@@ -1800,6 +1801,10 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-category-filters button.active { color: #171109; background: var(--scene-gold); }
 .scene-category-filters button.active::before { content: "✓ "; }
 #scene-enable-all { color: #7ee2b1; background: #10241c; }
+.scene-view-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; min-height: 34px; background: #383a40; }
+.scene-view-filters button { border: 0; color: #999da6; background: #18191d; font-size: 9px; font-weight: 800; cursor: pointer; }
+.scene-view-filters button:hover { color: #fff; background: #24262b; }
+.scene-view-filters button.active { color: #07130f; background: var(--scene-green); }
 .scene-reset-all { align-self: end; height: 34px; padding: 0 12px; border: 1px solid #5b3036; border-radius: 0; color: #d899a2; background: #241217; font-size: 9px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
 .scene-reset-all:hover { color: #fff; background: #4a1b24; }
 
