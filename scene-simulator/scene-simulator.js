@@ -101,12 +101,12 @@ function sceneUsageSummary() {
 
 function renderSceneWallet() {
   const summary = sceneUsageSummary();
-  document.querySelector("#scene-score-used").textContent = `${formatNumber(summary.costs["20278"] || 0)} used`;
-  document.querySelector("#scene-rare-score-used").textContent = `${formatNumber(summary.costs["20336"] || 0)} used`;
-  document.querySelector("#scene-no-org-score-used").textContent = `${formatNumber(summary.costs["20337"] || 0)} used`;
-  document.querySelector("#scene-ccg-score-used").textContent = `${formatNumber(summary.costs["20338"] || 0)} used`;
-  document.querySelector("#scene-anteiku-score-used").textContent = `${formatNumber(summary.costs["20340"] || 0)} used`;
-  document.querySelector("#scene-aogiri-score-used").textContent = `${formatNumber(summary.costs["20339"] || 0)} used`;
+  document.querySelector("#scene-score-used").textContent = formatNumber(summary.costs["20278"] || 0);
+  document.querySelector("#scene-rare-score-used").textContent = formatNumber(summary.costs["20336"] || 0);
+  document.querySelector("#scene-no-org-score-used").textContent = formatNumber(summary.costs["20337"] || 0);
+  document.querySelector("#scene-ccg-score-used").textContent = formatNumber(summary.costs["20338"] || 0);
+  document.querySelector("#scene-anteiku-score-used").textContent = formatNumber(summary.costs["20340"] || 0);
+  document.querySelector("#scene-aogiri-score-used").textContent = formatNumber(summary.costs["20339"] || 0);
   document.querySelector("#scene-total-cp").textContent = `+${formatNumber(summary.cp)} CP`;
   document.querySelector("#scene-enhanced-count").textContent = `${summary.enhanced} enhanced scene${summary.enhanced === 1 ? "" : "s"}`;
 }
