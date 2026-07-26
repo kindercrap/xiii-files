@@ -2,8 +2,8 @@
   "source": "/sdcard/Android/data/com.tokyoghoulsea1.google/files/assets",
   "format": "webp",
   "quality": 84,
-  "sceneCount": 77,
-  "exported": 77,
+  "sceneCount": 91,
+  "exported": 91,
   "failures": [],
   "files": {
     "CG_002": "scene-art/cg_03_4.webp",
@@ -82,6 +82,20 @@
     "RECG_015": "scene-art/recg_015.webp",
     "RECG_016": "scene-art/recg_016.webp",
     "RECG_017": "scene-art/recg_017.webp",
-    "RECG_018": "scene-art/recg_018.webp"
+    "RECG_018": "scene-art/recg_018.webp",
+    "CG_001": "scene-art/cg_03_1.webp",
+    "CG_003": "scene-art/cg_03_3.webp",
+    "CG_008": "scene-art/cg_03_8.webp",
+    "CG_009": "scene-art/cg_03_9.webp",
+    "CG_010": "scene-art/cg_03_10.webp",
+    "CG_011": "scene-art/cg_03_11.webp",
+    "CG_012": "scene-art/cg_03_12.webp",
+    "CG_030": "scene-art/cg_03_30.webp",
+    "CG_050": "scene-art/cg_03_50.webp",
+    "CG_052": "scene-art/cg_03_52.webp",
+    "CG_067": "scene-art/cg_03_67.webp",
+    "CG_068": "scene-art/cg_03_68.webp",
+    "CG_071": "scene-art/cg_03_71.webp",
+    "CG_073": "scene-art/cg_03_73.webp"
   }
 }

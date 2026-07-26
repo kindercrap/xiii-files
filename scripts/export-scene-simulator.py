@@ -95,6 +95,7 @@ CP_WEIGHTS = {"ATK": 1.1, "DEF": 1.3, "HP": 0.07}
 ITEM_LABELS = {
     "20278": "Scene Score",
     "20336": "Rare Scene Score",
+    "20337": "No Org Scene Score",
     "20338": "CCG Scene Score",
     "20339": "Aogiri Scene Score",
     "20340": "Anteiku Scene Score",
@@ -108,6 +109,8 @@ def category_for(record: dict[str, Any]) -> str | None:
     if fields.get("13") == "All":
         return "all"
     faction = " ".join(field_values(fields.get("14")))
+    if faction == "0":
+        return "no-org"
     if faction in {"1", "2", "1 2"}:
         return "ccg"
     if faction == "3":
@@ -179,8 +182,8 @@ for collection in collections:
     scene_output.append({
         "id": scene_id,
         "category": category,
-        "categoryLabel": {"all": "All Characters", "ccg": "CCG", "anteiku": "Anteiku", "aogiri": "Aogiri", "re": ":RE"}[category],
-        "effectiveObject": ":RE Collection" if category == "re" else {"all": "All Characters", "ccg": "CCG Characters", "anteiku": "Anteiku Characters", "aogiri": "Aogiri Tree Characters"}[category],
+        "categoryLabel": {"all": "All Characters", "ccg": "CCG", "anteiku": "Anteiku", "aogiri": "Aogiri", "re": ":RE", "no-org": "No Org"}[category],
+        "effectiveObject": ":RE Collection" if category == "re" else {"all": "All Characters", "ccg": "CCG Characters", "anteiku": "Anteiku Characters", "aogiri": "Aogiri Tree Characters", "no-org": "No Organization Characters"}[category],
         "artKey": str(fields.get("12", scene_id)),
         "image": f"scene-art/{str(fields.get('12', scene_id)).lower()}.webp",
         "unlock": str(translations.get(fields.get("11"), fields.get("11", "Unlocked for simulator"))),
@@ -198,7 +201,7 @@ for collection in collections:
         "cpPerScorePerUnit": total_cp_per_unit / total_score if total_score else 0,
     })
 
-scene_output.sort(key=lambda scene: ({"all": 0, "ccg": 1, "anteiku": 2, "aogiri": 3, "re": 4}[scene["category"]], scene["id"]))
+scene_output.sort(key=lambda scene: ({"all": 0, "ccg": 1, "anteiku": 2, "aogiri": 3, "re": 4, "no-org": 5}[scene["category"]], scene["id"]))
 output = {
     "meta": {
         "title": "XIII Files Scene Enhancement Simulator",

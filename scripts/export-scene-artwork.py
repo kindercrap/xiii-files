@@ -71,6 +71,7 @@ def main() -> int:
     parser.add_argument("--remote-root", default=DEFAULT_REMOTE_ROOT)
     parser.add_argument("--out", type=Path, default=SITE / "scene-art")
     parser.add_argument("--quality", type=int, default=84)
+    parser.add_argument("--skip-existing", action="store_true", help="Keep artwork files that have already been exported.")
     args = parser.parse_args()
 
     if not args.source_dir and not args.adb.exists():
@@ -87,6 +88,10 @@ def main() -> int:
         art_key = str(scene["artKey"])
         bundle_name = f"{art_key.lower()}_big"
         destination = args.out / f"{art_key.lower()}.webp"
+        if args.skip_existing and destination.exists():
+            exported += 1
+            print(f"[{exported:02d}/{len(scenes)}] {art_key} -> {destination.name} (existing)")
+            continue
         try:
             raw = read_bundle(args, bundle_name)
             texture = extract_texture(UnityPy, raw, bundle_name)

@@ -2,7 +2,7 @@
   "meta": {
     "title": "XIII Files Scene Enhancement Simulator",
     "source": "Tokyo Ghoul: Awakening APK tables CGCollection, CGCollectionEffectLevel and AttrEffect",
-    "sceneCount": 77,
+    "sceneCount": 91,
     "cpFormulaPerAffectedUnit": "round(ATK × 1.1 + DEF × 1.3 + HP × 0.07)",
     "cpFormulaEvidence": "Incremental least-squares fit across 122 paired game CP/stat snapshots; 5.25 CP mean absolute error with fixed weights.",
     "notes": [
@@ -20,6 +20,11 @@
     {
       "itemId": "20336",
       "name": "Rare Scene Score",
+      "unlimited": true
+    },
+    {
+      "itemId": "20337",
+      "name": "No Org Scene Score",
       "unlimited": true
     },
     {
@@ -18441,6 +18446,3352 @@
       ],
       "totalScore": 1000,
       "cpPerScorePerUnit": 0.364
+    },
+    {
+      "id": "CG_001",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_1",
+      "image": "scene-art/cg_03_1.webp",
+      "unlock": "Participate in Real-Time Arena for 1,000 times",
+      "unlockType": 12,
+      "unlockTarget": 1650,
+      "unlockParameter": "1000",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "ATK",
+          "value": 40.0,
+          "nextValue": 80.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "ATK",
+          "value": 80.0,
+          "nextValue": 120.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "ATK",
+          "value": 120.0,
+          "nextValue": 160.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "ATK",
+          "value": 160.0,
+          "nextValue": 200.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "ATK",
+          "value": 200.0,
+          "nextValue": 250.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "ATK",
+          "value": 250.0,
+          "nextValue": 300.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "ATK",
+          "value": 300.0,
+          "nextValue": 350.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "ATK",
+          "value": 350.0,
+          "nextValue": 400.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "ATK",
+          "value": 400.0,
+          "nextValue": 450.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "ATK",
+          "value": 450.0,
+          "nextValue": 500.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "ATK",
+          "value": 500.0,
+          "nextValue": 500.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "ATK",
+      "initialValue": 40.0,
+      "maximumValue": 500.0,
+      "totalCpPerUnit": 506,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.506
+    },
+    {
+      "id": "CG_003",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_3",
+      "image": "scene-art/cg_03_3.webp",
+      "unlock": "Rize Kamishiro [Binge Eater] Skill Refinement to SSS",
+      "unlockType": 40,
+      "unlockTarget": 270,
+      "unlockParameter": "1001",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "DEF",
+          "value": 20.0,
+          "nextValue": 40.0,
+          "delta": 20.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 26,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "DEF",
+          "value": 40.0,
+          "nextValue": 60.0,
+          "delta": 20.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 26,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "DEF",
+          "value": 60.0,
+          "nextValue": 80.0,
+          "delta": 20.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 26,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "DEF",
+          "value": 80.0,
+          "nextValue": 100.0,
+          "delta": 20.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 26,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "DEF",
+          "value": 100.0,
+          "nextValue": 120.0,
+          "delta": 20.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 26,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "DEF",
+          "value": 120.0,
+          "nextValue": 150.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "DEF",
+          "value": 150.0,
+          "nextValue": 180.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "DEF",
+          "value": 180.0,
+          "nextValue": 210.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "DEF",
+          "value": 210.0,
+          "nextValue": 250.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 52,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "DEF",
+          "value": 250.0,
+          "nextValue": 300.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 65,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "DEF",
+          "value": 300.0,
+          "nextValue": 300.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "DEF",
+      "initialValue": 20.0,
+      "maximumValue": 300.0,
+      "totalCpPerUnit": 364,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.364
+    },
+    {
+      "id": "CG_008",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_8",
+      "image": "scene-art/cg_03_8.webp",
+      "unlock": "Accumulate 6 No Organization Characters to unlock Potential effects",
+      "unlockType": 16,
+      "unlockTarget": 233,
+      "unlockParameter": "6",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "HP",
+          "value": 500.0,
+          "nextValue": 1000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "HP",
+          "value": 1000.0,
+          "nextValue": 1500.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "HP",
+          "value": 1500.0,
+          "nextValue": 2000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "HP",
+          "value": 2000.0,
+          "nextValue": 2500.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "HP",
+          "value": 2500.0,
+          "nextValue": 3000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "HP",
+          "value": 3000.0,
+          "nextValue": 3750.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "HP",
+          "value": 3750.0,
+          "nextValue": 4500.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "HP",
+          "value": 4500.0,
+          "nextValue": 5250.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "HP",
+          "value": 5250.0,
+          "nextValue": 6250.0,
+          "delta": 1000.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 70,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "HP",
+          "value": 6250.0,
+          "nextValue": 10000.0,
+          "delta": 3750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 262,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "HP",
+          "value": 10000.0,
+          "nextValue": 10000.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "HP",
+      "initialValue": 500.0,
+      "maximumValue": 10000.0,
+      "totalCpPerUnit": 665,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.665
+    },
+    {
+      "id": "CG_009",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_9",
+      "image": "scene-art/cg_03_9.webp",
+      "unlock": "Accumulate 6 No Organization Characters to unlock Ultimate Bond effects",
+      "unlockType": 27,
+      "unlockTarget": 124,
+      "unlockParameter": "6",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "HP",
+          "value": 500.0,
+          "nextValue": 1000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "HP",
+          "value": 1000.0,
+          "nextValue": 1500.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "HP",
+          "value": 1500.0,
+          "nextValue": 2000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "HP",
+          "value": 2000.0,
+          "nextValue": 2500.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "HP",
+          "value": 2500.0,
+          "nextValue": 3000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "HP",
+          "value": 3000.0,
+          "nextValue": 3750.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "HP",
+          "value": 3750.0,
+          "nextValue": 4500.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "HP",
+          "value": 4500.0,
+          "nextValue": 5250.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "HP",
+          "value": 5250.0,
+          "nextValue": 6250.0,
+          "delta": 1000.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 70,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "HP",
+          "value": 6250.0,
+          "nextValue": 10000.0,
+          "delta": 3750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 262,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "HP",
+          "value": 10000.0,
+          "nextValue": 10000.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "HP",
+      "initialValue": 500.0,
+      "maximumValue": 10000.0,
+      "totalCpPerUnit": 665,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.665
+    },
+    {
+      "id": "CG_010",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_10",
+      "image": "scene-art/cg_03_10.webp",
+      "unlock": "Reach Skill Refinement SSS for Shu Tsukiyama [Gourmet]",
+      "unlockType": 43,
+      "unlockTarget": 270,
+      "unlockParameter": "1004",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "DEF",
+          "value": 20.0,
+          "nextValue": 40.0,
+          "delta": 20.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 26,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "DEF",
+          "value": 40.0,
+          "nextValue": 60.0,
+          "delta": 20.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 26,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "DEF",
+          "value": 60.0,
+          "nextValue": 80.0,
+          "delta": 20.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 26,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "DEF",
+          "value": 80.0,
+          "nextValue": 100.0,
+          "delta": 20.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 26,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "DEF",
+          "value": 100.0,
+          "nextValue": 120.0,
+          "delta": 20.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 26,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "DEF",
+          "value": 120.0,
+          "nextValue": 150.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "DEF",
+          "value": 150.0,
+          "nextValue": 180.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "DEF",
+          "value": 180.0,
+          "nextValue": 210.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "DEF",
+          "value": 210.0,
+          "nextValue": 250.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 52,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "DEF",
+          "value": 250.0,
+          "nextValue": 300.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 65,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "DEF",
+          "value": 300.0,
+          "nextValue": 300.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "DEF",
+      "initialValue": 20.0,
+      "maximumValue": 300.0,
+      "totalCpPerUnit": 364,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.364
+    },
+    {
+      "id": "CG_011",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_11",
+      "image": "scene-art/cg_03_11.webp",
+      "unlock": "Reach a total Level of 1800 for No Organization Characters",
+      "unlockType": 21,
+      "unlockTarget": 312,
+      "unlockParameter": "[0]",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "DEF",
+          "value": 30.0,
+          "nextValue": 60.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "DEF",
+          "value": 60.0,
+          "nextValue": 90.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "DEF",
+          "value": 90.0,
+          "nextValue": 120.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "DEF",
+          "value": 120.0,
+          "nextValue": 150.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "DEF",
+          "value": 150.0,
+          "nextValue": 180.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "DEF",
+          "value": 180.0,
+          "nextValue": 210.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "DEF",
+          "value": 210.0,
+          "nextValue": 250.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 52,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "DEF",
+          "value": 250.0,
+          "nextValue": 300.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 65,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "DEF",
+          "value": 300.0,
+          "nextValue": 350.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 65,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "DEF",
+          "value": 350.0,
+          "nextValue": 400.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 65,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "DEF",
+          "value": 400.0,
+          "nextValue": 400.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "DEF",
+      "initialValue": 30.0,
+      "maximumValue": 400.0,
+      "totalCpPerUnit": 481,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.481
+    },
+    {
+      "id": "CG_012",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_12",
+      "image": "scene-art/cg_03_12.webp",
+      "unlock": "Complete a total of 500 Urgent Assignments",
+      "unlockType": 5,
+      "unlockTarget": 1611,
+      "unlockParameter": "500",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "ATK",
+          "value": 40.0,
+          "nextValue": 80.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "ATK",
+          "value": 80.0,
+          "nextValue": 120.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "ATK",
+          "value": 120.0,
+          "nextValue": 160.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "ATK",
+          "value": 160.0,
+          "nextValue": 200.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "ATK",
+          "value": 200.0,
+          "nextValue": 250.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "ATK",
+          "value": 250.0,
+          "nextValue": 300.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "ATK",
+          "value": 300.0,
+          "nextValue": 350.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "ATK",
+          "value": 350.0,
+          "nextValue": 400.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "ATK",
+          "value": 400.0,
+          "nextValue": 450.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "ATK",
+          "value": 450.0,
+          "nextValue": 500.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "ATK",
+          "value": 500.0,
+          "nextValue": 500.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "ATK",
+      "initialValue": 40.0,
+      "maximumValue": 500.0,
+      "totalCpPerUnit": 506,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.506
+    },
+    {
+      "id": "CG_030",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_30",
+      "image": "scene-art/cg_03_30.webp",
+      "unlock": "Cleared Level 100 of Endless Trial",
+      "unlockType": 32,
+      "unlockTarget": 551,
+      "unlockParameter": "HJP0100",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "HP",
+          "value": 1500.0,
+          "nextValue": 3000.0,
+          "delta": 1500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 105,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "HP",
+          "value": 3000.0,
+          "nextValue": 4500.0,
+          "delta": 1500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 105,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "HP",
+          "value": 4500.0,
+          "nextValue": 6000.0,
+          "delta": 1500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 105,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "HP",
+          "value": 6000.0,
+          "nextValue": 7500.0,
+          "delta": 1500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 105,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "HP",
+          "value": 7500.0,
+          "nextValue": 9000.0,
+          "delta": 1500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 105,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "HP",
+          "value": 9000.0,
+          "nextValue": 10500.0,
+          "delta": 1500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 105,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "HP",
+          "value": 10500.0,
+          "nextValue": 12500.0,
+          "delta": 2000.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 140,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "HP",
+          "value": 12500.0,
+          "nextValue": 15000.0,
+          "delta": 2500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 175,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "HP",
+          "value": 15000.0,
+          "nextValue": 17500.0,
+          "delta": 2500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 175,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "HP",
+          "value": 17500.0,
+          "nextValue": 20000.0,
+          "delta": 2500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 175,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "HP",
+          "value": 20000.0,
+          "nextValue": 20000.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "HP",
+      "initialValue": 1500.0,
+      "maximumValue": 20000.0,
+      "totalCpPerUnit": 1295,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 1.295
+    },
+    {
+      "id": "CG_050",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_50",
+      "image": "scene-art/cg_03_50.webp",
+      "unlock": "Clear Abyssal Battlefield 6 floor(s).",
+      "unlockType": 51,
+      "unlockTarget": 770,
+      "unlockParameter": "6",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "DEF",
+          "value": 30.0,
+          "nextValue": 60.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "DEF",
+          "value": 60.0,
+          "nextValue": 90.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "DEF",
+          "value": 90.0,
+          "nextValue": 120.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "DEF",
+          "value": 120.0,
+          "nextValue": 150.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "DEF",
+          "value": 150.0,
+          "nextValue": 180.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "DEF",
+          "value": 180.0,
+          "nextValue": 210.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "DEF",
+          "value": 210.0,
+          "nextValue": 250.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 52,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "DEF",
+          "value": 250.0,
+          "nextValue": 300.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 65,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "DEF",
+          "value": 300.0,
+          "nextValue": 350.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 65,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "DEF",
+          "value": 350.0,
+          "nextValue": 400.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 65,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "DEF",
+          "value": 400.0,
+          "nextValue": 400.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "DEF",
+      "initialValue": 30.0,
+      "maximumValue": 400.0,
+      "totalCpPerUnit": 481,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.481
+    },
+    {
+      "id": "CG_052",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_52",
+      "image": "scene-art/cg_03_52.webp",
+      "unlock": "Strong Enemy Assault Area B reaches 30 stars",
+      "unlockType": 53,
+      "unlockTarget": 632,
+      "unlockParameter": "[\"SnipeBMapB\"]",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "HP",
+          "value": 500.0,
+          "nextValue": 1000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "HP",
+          "value": 1000.0,
+          "nextValue": 1500.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "HP",
+          "value": 1500.0,
+          "nextValue": 2000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "HP",
+          "value": 2000.0,
+          "nextValue": 2500.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "HP",
+          "value": 2500.0,
+          "nextValue": 3000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "HP",
+          "value": 3000.0,
+          "nextValue": 3750.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "HP",
+          "value": 3750.0,
+          "nextValue": 4500.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "HP",
+          "value": 4500.0,
+          "nextValue": 5250.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "HP",
+          "value": 5250.0,
+          "nextValue": 6250.0,
+          "delta": 1000.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 70,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "HP",
+          "value": 6250.0,
+          "nextValue": 10000.0,
+          "delta": 3750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 262,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "HP",
+          "value": 10000.0,
+          "nextValue": 10000.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "HP",
+      "initialValue": 500.0,
+      "maximumValue": 10000.0,
+      "totalCpPerUnit": 665,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.665
+    },
+    {
+      "id": "CG_067",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_67",
+      "image": "scene-art/cg_03_67.webp",
+      "unlock": "Clear Force Challenge No Organization - EX",
+      "unlockType": 68,
+      "unlockTarget": 570,
+      "unlockParameter": "Biography_None_S",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "DEF",
+          "value": 30.0,
+          "nextValue": 60.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "DEF",
+          "value": 60.0,
+          "nextValue": 90.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "DEF",
+          "value": 90.0,
+          "nextValue": 120.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "DEF",
+          "value": 120.0,
+          "nextValue": 150.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "DEF",
+          "value": 150.0,
+          "nextValue": 180.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "DEF",
+          "value": 180.0,
+          "nextValue": 210.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 39,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "DEF",
+          "value": 210.0,
+          "nextValue": 250.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 52,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "DEF",
+          "value": 250.0,
+          "nextValue": 300.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 65,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "DEF",
+          "value": 300.0,
+          "nextValue": 350.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 65,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "DEF",
+          "value": 350.0,
+          "nextValue": 400.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 65,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "DEF",
+          "value": 400.0,
+          "nextValue": 400.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "DEF",
+      "initialValue": 30.0,
+      "maximumValue": 400.0,
+      "totalCpPerUnit": 481,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.481
+    },
+    {
+      "id": "CG_068",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_68",
+      "image": "scene-art/cg_03_68.webp",
+      "unlock": "Clear Chain Campaign Depth 500",
+      "unlockType": 69,
+      "unlockTarget": 670,
+      "unlockParameter": "500",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "HP",
+          "value": 500.0,
+          "nextValue": 1000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "HP",
+          "value": 1000.0,
+          "nextValue": 1500.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "HP",
+          "value": 1500.0,
+          "nextValue": 2000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "HP",
+          "value": 2000.0,
+          "nextValue": 2500.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "HP",
+          "value": 2500.0,
+          "nextValue": 3000.0,
+          "delta": 500.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 35,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "HP",
+          "value": 3000.0,
+          "nextValue": 3750.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "HP",
+          "value": 3750.0,
+          "nextValue": 4500.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "HP",
+          "value": 4500.0,
+          "nextValue": 5250.0,
+          "delta": 750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 53,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "HP",
+          "value": 5250.0,
+          "nextValue": 6250.0,
+          "delta": 1000.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 70,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "HP",
+          "value": 6250.0,
+          "nextValue": 10000.0,
+          "delta": 3750.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 262,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "HP",
+          "value": 10000.0,
+          "nextValue": 10000.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "HP",
+      "initialValue": 500.0,
+      "maximumValue": 10000.0,
+      "totalCpPerUnit": 665,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.665
+    },
+    {
+      "id": "CG_071",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_71",
+      "image": "scene-art/cg_03_71.webp",
+      "unlock": "Deal 80M damage to World Boss",
+      "unlockType": 72,
+      "unlockTarget": 682,
+      "unlockParameter": "80000000",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "ATK",
+          "value": 30.0,
+          "nextValue": 60.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 33,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "ATK",
+          "value": 60.0,
+          "nextValue": 90.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 33,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "ATK",
+          "value": 90.0,
+          "nextValue": 120.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 33,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "ATK",
+          "value": 120.0,
+          "nextValue": 150.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 33,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "ATK",
+          "value": 150.0,
+          "nextValue": 180.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 33,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "ATK",
+          "value": 180.0,
+          "nextValue": 210.0,
+          "delta": 30.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 33,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "ATK",
+          "value": 210.0,
+          "nextValue": 250.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "ATK",
+          "value": 250.0,
+          "nextValue": 300.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "ATK",
+          "value": 300.0,
+          "nextValue": 350.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "ATK",
+          "value": 350.0,
+          "nextValue": 400.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "ATK",
+          "value": 400.0,
+          "nextValue": 400.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "ATK",
+      "initialValue": 30.0,
+      "maximumValue": 400.0,
+      "totalCpPerUnit": 407,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.407
+    },
+    {
+      "id": "CG_073",
+      "category": "no-org",
+      "categoryLabel": "No Org",
+      "effectiveObject": "No Organization Characters",
+      "artKey": "CG_03_73",
+      "image": "scene-art/cg_03_73.webp",
+      "unlock": "Reach Level 30 of No Organization Endless Trial",
+      "unlockType": 74,
+      "unlockTarget": 551,
+      "unlockParameter": "HJNON0030",
+      "levels": [
+        {
+          "level": 1,
+          "rank": "N",
+          "stat": "ATK",
+          "value": 40.0,
+          "nextValue": 80.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 2,
+          "rank": "N+",
+          "stat": "ATK",
+          "value": 80.0,
+          "nextValue": 120.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 3,
+          "rank": "R",
+          "stat": "ATK",
+          "value": 120.0,
+          "nextValue": 160.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 4,
+          "rank": "R+",
+          "stat": "ATK",
+          "value": 160.0,
+          "nextValue": 200.0,
+          "delta": 40.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 44,
+          "max": false
+        },
+        {
+          "level": 5,
+          "rank": "SR",
+          "stat": "ATK",
+          "value": 200.0,
+          "nextValue": 250.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 60
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 6,
+          "rank": "SR+",
+          "stat": "ATK",
+          "value": 250.0,
+          "nextValue": 300.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 80
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 10
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 7,
+          "rank": "SSR",
+          "stat": "ATK",
+          "value": 300.0,
+          "nextValue": 350.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 100
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 20
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 8,
+          "rank": "SSR+",
+          "stat": "ATK",
+          "value": 350.0,
+          "nextValue": 400.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 120
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 30
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 9,
+          "rank": "UR",
+          "stat": "ATK",
+          "value": 400.0,
+          "nextValue": 450.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 150
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 40
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 10,
+          "rank": "UR+",
+          "stat": "ATK",
+          "value": 450.0,
+          "nextValue": 500.0,
+          "delta": 50.0,
+          "costs": [
+            {
+              "itemId": "20278",
+              "name": "Scene Score",
+              "amount": 200
+            },
+            {
+              "itemId": "20337",
+              "name": "No Org Scene Score",
+              "amount": 50
+            }
+          ],
+          "cpPerUnit": 55,
+          "max": false
+        },
+        {
+          "level": 11,
+          "rank": "LR",
+          "stat": "ATK",
+          "value": 500.0,
+          "nextValue": 500.0,
+          "delta": 0.0,
+          "costs": [],
+          "cpPerUnit": 0,
+          "max": true
+        }
+      ],
+      "maxLevel": 11,
+      "stat": "ATK",
+      "initialValue": 40.0,
+      "maximumValue": 500.0,
+      "totalCpPerUnit": 506,
+      "totalCosts": [
+        {
+          "itemId": "20278",
+          "name": "Scene Score",
+          "amount": 850
+        },
+        {
+          "itemId": "20337",
+          "name": "No Org Scene Score",
+          "amount": 150
+        }
+      ],
+      "totalScore": 1000,
+      "cpPerScorePerUnit": 0.506
     }
   ]
 }
