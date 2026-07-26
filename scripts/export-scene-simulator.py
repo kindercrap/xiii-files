@@ -182,6 +182,7 @@ for collection in collections:
         "categoryLabel": {"all": "All Characters", "ccg": "CCG", "anteiku": "Anteiku", "aogiri": "Aogiri", "re": ":RE"}[category],
         "effectiveObject": ":RE Collection" if category == "re" else {"all": "All Characters", "ccg": "CCG Characters", "anteiku": "Anteiku Characters", "aogiri": "Aogiri Tree Characters"}[category],
         "artKey": str(fields.get("12", scene_id)),
+        "image": f"scene-art/{str(fields.get('12', scene_id)).lower()}.webp",
         "unlock": str(translations.get(fields.get("11"), fields.get("11", "Unlocked for simulator"))),
         "unlockType": fields.get("2"),
         "unlockTarget": fields.get("7"),
