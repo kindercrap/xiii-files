@@ -28,7 +28,10 @@
           <h2 id="scene-page-title">Scene Enhancement Simulator</h2>
           <p>All included scenes are unlocked. Enhance them independently to compare stat gain, Combat Power, exact Scene Score cost, and CP value per Score.</p>
         </div>
-        <span class="scene-data-badge">73 TAB SCENES · APK DATA</span>
+        <div class="scene-header-actions">
+          <button id="scene-tour-open" class="scene-tour-open" type="button" aria-label="Open Scene Simulator tutorial">? Tutorial</button>
+          <span class="scene-data-badge">73 TAB SCENES · APK DATA</span>
+        </div>
       </header>
 
       <section class="scene-wallet" aria-label="Unlimited Scene Score inventory">
@@ -100,6 +103,24 @@
   </main>
 
   <footer class="site-footer">Presented by ICX (5081)</footer>
+
+  <div id="scene-tour" class="scene-tour-layer" role="dialog" aria-modal="true" aria-labelledby="scene-tour-title" aria-describedby="scene-tour-description" hidden>
+    <div class="scene-tour-highlight" aria-hidden="true" hidden></div>
+    <section class="scene-tour-card">
+      <div class="scene-tour-progress"><span id="scene-tour-step">Step 1 of 5</span><i><b id="scene-tour-progress-bar"></b></i></div>
+      <p id="scene-tour-eyebrow" class="eyebrow">Quick introduction</p>
+      <h2 id="scene-tour-title">Welcome to the Scene Simulator</h2>
+      <p id="scene-tour-description">Learn how to compare upgrades and spend Scene Score where it gives your team the most Combat Power.</p>
+      <div class="scene-tour-actions">
+        <button id="scene-tour-skip" class="scene-tour-skip" type="button">Skip tutorial</button>
+        <div>
+          <button id="scene-tour-back" type="button">Back</button>
+          <button id="scene-tour-next" class="primary" type="button">Next</button>
+        </div>
+      </div>
+      <small class="scene-tour-keyboard">Use ← → to navigate · Esc to close</small>
+    </section>
+  </div>
 
   <dialog id="scene-simulator-modal" class="scene-simulator-modal">
     <div class="scene-modal-shell">
