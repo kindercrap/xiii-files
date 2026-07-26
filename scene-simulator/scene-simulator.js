@@ -1,6 +1,7 @@
 const SCENE_TAB_ORDER = ["all", "re", "anteiku", "no-org", "aogiri", "ccg"];
 const SCENE_TAB_LABELS = { all: "All Characters", re: ":RE", anteiku: "Anteiku", "no-org": "No Org", aogiri: "Aogiri Tree", ccg: "CCG" };
 const SCENE_TAB_SET = new Set(SCENE_TAB_ORDER);
+const SCENE_RANK_ORDER = ["N", "N+", "R", "R+", "SR", "SR+", "SSR", "SSR+", "UR", "UR+", "LR"];
 const SCENE_TOUR_STORAGE_KEY = "xiii-scene-tour-seen-v1";
 
 const sceneTourSteps = [
@@ -144,6 +145,21 @@ function renderSceneWallet() {
   document.querySelector("#scene-aogiri-score-used").textContent = formatNumber(summary.costs["20339"] || 0);
   document.querySelector("#scene-total-cp").textContent = `+${formatNumber(summary.cp)} CP`;
   document.querySelector("#scene-enhanced-count").textContent = `${summary.enhanced} enhanced scene${summary.enhanced === 1 ? "" : "s"}`;
+  renderSceneRankSummary();
+}
+
+function renderSceneRankSummary() {
+  const counts = Object.fromEntries(SCENE_RANK_ORDER.map(rank => [rank, 0]));
+  const scenes = sceneSimulatorState.data.scenes.filter(scene => SCENE_TAB_SET.has(scene.category));
+  scenes.forEach(scene => {
+    const rank = sceneCurrentStep(scene).rank;
+    if (rank in counts) counts[rank] += 1;
+  });
+  document.querySelector("#scene-rank-total").textContent = `${formatNumber(scenes.length)} total`;
+  document.querySelector("#scene-rank-counts").innerHTML = SCENE_RANK_ORDER.map(rank => {
+    const rankClass = rank.toLowerCase().replace("+", "-plus");
+    return `<div class="scene-rank-count rank-${rankClass}"><span>${rank}</span><strong>${formatNumber(counts[rank])}</strong></div>`;
+  }).join("");
 }
 
 function sceneTourElement(selector) {
