@@ -222,7 +222,7 @@ function applyLanguage() {
   document.querySelector('[data-view="damage-simulator"]').textContent = t("damageSimulator");
   document.querySelector('[data-view="builder"]').textContent = t("builder");
   document.querySelector('[data-view="force-talent"]').textContent = t("forceTalent");
-  document.querySelector('[data-view="scene-simulator"]').textContent = t("sceneSimulator");
+  document.querySelector('[data-route="scene-simulator"]').textContent = t("sceneSimulator");
   document.querySelector('[data-view="carnival"]').textContent = t("carnival");
   document.querySelector('[data-view="potential-wheel"]').textContent = t("potentialWheel");
   document.querySelector("#rarity-filter").closest("label").querySelector("span").textContent = t("rarity");
@@ -698,7 +698,6 @@ function switchView(view) {
   document.querySelector("#damage-simulator-view").hidden = view !== "damage-simulator";
   document.querySelector("#team-builder-view").hidden = view !== "builder";
   document.querySelector("#force-talent-view").hidden = view !== "force-talent";
-  document.querySelector("#scene-simulator-view").hidden = view !== "scene-simulator";
   document.querySelector("#carnival-view").hidden = view !== "carnival";
   document.querySelector("#potential-wheel-view").hidden = view !== "potential-wheel";
   document.querySelectorAll(".app-tab").forEach(tab => {
@@ -4574,7 +4573,7 @@ document.querySelector("#rarity-filter").addEventListener("change", event => { s
 document.querySelector("#faction-filter").addEventListener("change", event => { state.faction = event.target.value; render(); });
 document.querySelector("#sort-filter").addEventListener("change", event => { state.sort = event.target.value; render(); });
 document.querySelector("#search-input").addEventListener("input", event => { state.query = event.target.value.trim(); render(); });
-document.querySelectorAll(".app-tab").forEach(tab => {
+document.querySelectorAll(".app-tab[data-view]").forEach(tab => {
   tab.addEventListener("click", () => switchView(tab.dataset.view));
 });
 document.querySelector("#simulator-runs").addEventListener("change", event => {
@@ -4949,5 +4948,4 @@ modal.addEventListener("click", event => {
 applyLanguage();
 initializePotentialWheel();
 initializeForceTalentSimulator();
-initializeSceneSimulator();
 loadCatalog();
