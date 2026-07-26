@@ -1,8 +1,13 @@
+const SCENE_TAB_ORDER = ["all", "anteiku", "no-org", "aogiri", "ccg"];
+const SCENE_TAB_LABELS = { all: "All Characters", anteiku: "Anteiku", "no-org": "No Org", aogiri: "Aogiri Tree", ccg: "CCG" };
+const SCENE_TAB_SET = new Set(SCENE_TAB_ORDER);
+
 const sceneSimulatorState = {
   data: null,
   levels: {},
-  view: "enabled",
-  enabledFactions: new Set(["all", "ccg", "anteiku", "aogiri", "re", "no-org"]),
+  selectedTab: "all",
+  enabledTabs: new Set(SCENE_TAB_ORDER),
+  showAllEnabled: false,
   query: "",
   sort: "max-cp",
   teamSize: 5,
@@ -74,15 +79,16 @@ function sceneArtworkMarkup(scene, loading = "lazy") {
 function saveSceneSimulatorState() {
   localStorage.setItem("xiii-scene-levels", JSON.stringify(sceneSimulatorState.levels));
   localStorage.setItem("xiii-scene-team-size", String(sceneSimulatorState.teamSize));
-  localStorage.setItem("xiii-scene-view", sceneSimulatorState.view);
-  localStorage.setItem("xiii-scene-enabled-groups", JSON.stringify([...sceneSimulatorState.enabledFactions]));
+  localStorage.setItem("xiii-scene-selected-tab-v2", sceneSimulatorState.selectedTab);
+  localStorage.setItem("xiii-scene-enabled-tabs-v2", JSON.stringify([...sceneSimulatorState.enabledTabs]));
+  localStorage.setItem("xiii-scene-show-all-tabs-v2", String(sceneSimulatorState.showAllEnabled));
 }
 
 function sceneUsageSummary() {
   const costs = {};
   let cp = 0;
   let enhanced = 0;
-  sceneSimulatorState.data.scenes.forEach(scene => {
+  sceneSimulatorState.data.scenes.filter(scene => SCENE_TAB_SET.has(scene.category)).forEach(scene => {
     const level = sceneCurrentLevel(scene);
     if (level > 1) enhanced += 1;
     cp += sceneCpGained(scene);
@@ -108,9 +114,10 @@ function renderSceneWallet() {
 function filteredScenes() {
   const query = sceneSimulatorState.query.toLowerCase();
   const scenes = sceneSimulatorState.data.scenes.filter(scene => {
-    const categoryMatch = sceneSimulatorState.view === "all"
-      ? scene.category === "all" && sceneSimulatorState.enabledFactions.has("all")
-      : sceneSimulatorState.enabledFactions.has(scene.category);
+    if (!SCENE_TAB_SET.has(scene.category)) return false;
+    const categoryMatch = sceneSimulatorState.showAllEnabled
+      ? sceneSimulatorState.enabledTabs.has(scene.category)
+      : scene.category === sceneSimulatorState.selectedTab && sceneSimulatorState.enabledTabs.has(scene.category);
     const queryMatch = !query || `${scene.id} ${scene.artKey} ${scene.unlock} ${scene.categoryLabel} ${scene.stat}`.toLowerCase().includes(query);
     return categoryMatch && queryMatch;
   });
@@ -213,63 +220,62 @@ async function initializeSceneSimulator() {
       sceneSimulatorState.levels = {};
     }
     sceneSimulatorState.teamSize = Math.max(1, Math.min(5, Number(localStorage.getItem("xiii-scene-team-size")) || 5));
-    sceneSimulatorState.view = localStorage.getItem("xiii-scene-view") === "all" ? "all" : "enabled";
+    const savedSelectedTab = localStorage.getItem("xiii-scene-selected-tab-v2");
+    sceneSimulatorState.selectedTab = SCENE_TAB_SET.has(savedSelectedTab) ? savedSelectedTab : "all";
+    sceneSimulatorState.showAllEnabled = localStorage.getItem("xiii-scene-show-all-tabs-v2") === "true";
     try {
-      const savedGroups = localStorage.getItem("xiii-scene-enabled-groups");
-      const savedFactions = JSON.parse(savedGroups ?? localStorage.getItem("xiii-scene-enabled-factions") ?? "null");
-      const allowedFactions = new Set(["all", "ccg", "anteiku", "aogiri", "re", "no-org"]);
-      if (Array.isArray(savedFactions)) {
-        sceneSimulatorState.enabledFactions = new Set(savedFactions.filter(faction => allowedFactions.has(faction)));
-        if (savedGroups === null) sceneSimulatorState.enabledFactions.add("all");
-      }
+      const savedTabs = JSON.parse(localStorage.getItem("xiii-scene-enabled-tabs-v2") || "null");
+      if (Array.isArray(savedTabs)) sceneSimulatorState.enabledTabs = new Set(savedTabs.filter(tab => SCENE_TAB_SET.has(tab)));
     } catch {
-      sceneSimulatorState.enabledFactions = new Set(["all", "ccg", "anteiku", "aogiri", "re", "no-org"]);
+      sceneSimulatorState.enabledTabs = new Set(SCENE_TAB_ORDER);
     }
     document.querySelector("#scene-team-size").value = String(sceneSimulatorState.teamSize);
 
-    const viewButtons = [...document.querySelectorAll("[data-scene-view]")];
-    const renderViewControls = () => {
-      viewButtons.forEach(button => {
-        const active = button.dataset.sceneView === sceneSimulatorState.view;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-pressed", String(active));
+    const showAllToggle = document.querySelector("#scene-show-all-enabled");
+    const renderTabControls = () => {
+      document.querySelectorAll("[data-scene-tab-item]").forEach(item => {
+        const tab = item.dataset.sceneTabItem;
+        const enabled = sceneSimulatorState.enabledTabs.has(tab);
+        const selected = !sceneSimulatorState.showAllEnabled && sceneSimulatorState.selectedTab === tab;
+        item.classList.toggle("enabled", enabled);
+        item.classList.toggle("selected", selected);
+        const button = item.querySelector("[data-scene-tab]");
+        button.disabled = !enabled;
+        button.setAttribute("aria-selected", String(selected));
+        item.querySelector("[data-scene-tab-enabled]").checked = enabled;
       });
+      showAllToggle.checked = sceneSimulatorState.showAllEnabled;
+      const activeCount = sceneSimulatorState.enabledTabs.size;
+      const viewLabel = sceneSimulatorState.showAllEnabled ? "Showing all active tabs" : `Viewing ${SCENE_TAB_LABELS[sceneSimulatorState.selectedTab]}`;
+      document.querySelector("#scene-tab-summary").textContent = `${activeCount} of 5 tabs active · ${viewLabel}`;
     };
-    renderViewControls();
-    document.querySelector("#scene-view-filters").addEventListener("click", event => {
-      const button = event.target.closest("[data-scene-view]");
-      if (!button) return;
-      sceneSimulatorState.view = button.dataset.sceneView;
+    renderTabControls();
+    document.querySelector("#scene-tab-list").addEventListener("click", event => {
+      const button = event.target.closest("[data-scene-tab]");
+      if (!button || button.disabled) return;
+      sceneSimulatorState.selectedTab = button.dataset.sceneTab;
+      sceneSimulatorState.showAllEnabled = false;
       saveSceneSimulatorState();
-      renderViewControls();
+      renderTabControls();
       renderSceneGrid();
     });
-
-    const factionButtons = [...document.querySelectorAll("[data-scene-faction]")];
-    const renderFactionControls = () => {
-      factionButtons.forEach(button => {
-        const active = sceneSimulatorState.enabledFactions.has(button.dataset.sceneFaction);
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-pressed", String(active));
-      });
-      const count = sceneSimulatorState.enabledFactions.size;
-      document.querySelector("#scene-faction-summary").textContent = `${count} of 6 groups enabled · Used by All Enabled Scenes`;
-    };
-    renderFactionControls();
-    document.querySelector("#scene-faction-filters").addEventListener("click", event => {
-      const button = event.target.closest("[data-scene-faction]");
-      if (!button) return;
-      const faction = button.dataset.sceneFaction;
-      if (sceneSimulatorState.enabledFactions.has(faction)) sceneSimulatorState.enabledFactions.delete(faction);
-      else sceneSimulatorState.enabledFactions.add(faction);
+    document.querySelector("#scene-tab-list").addEventListener("change", event => {
+      const checkbox = event.target.closest("[data-scene-tab-enabled]");
+      if (!checkbox) return;
+      const tab = checkbox.dataset.sceneTabEnabled;
+      if (checkbox.checked) sceneSimulatorState.enabledTabs.add(tab);
+      else sceneSimulatorState.enabledTabs.delete(tab);
+      if (!sceneSimulatorState.showAllEnabled && !sceneSimulatorState.enabledTabs.has(sceneSimulatorState.selectedTab)) {
+        sceneSimulatorState.selectedTab = SCENE_TAB_ORDER.find(item => sceneSimulatorState.enabledTabs.has(item)) || sceneSimulatorState.selectedTab;
+      }
       saveSceneSimulatorState();
-      renderFactionControls();
+      renderTabControls();
       renderSceneGrid();
     });
-    document.querySelector("#scene-enable-all").addEventListener("click", () => {
-      sceneSimulatorState.enabledFactions = new Set(["all", "ccg", "anteiku", "aogiri", "re", "no-org"]);
+    showAllToggle.addEventListener("change", event => {
+      sceneSimulatorState.showAllEnabled = event.target.checked;
       saveSceneSimulatorState();
-      renderFactionControls();
+      renderTabControls();
       renderSceneGrid();
     });
     document.querySelector("#scene-search").addEventListener("input", event => {
