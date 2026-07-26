@@ -182,7 +182,7 @@ for collection in collections:
     scene_output.append({
         "id": scene_id,
         "category": category,
-        "categoryLabel": {"all": "All Characters", "ccg": "CCG", "anteiku": "Anteiku", "aogiri": "Aogiri", "re": ":RE", "no-org": "No Org"}[category],
+        "categoryLabel": {"all": "All Characters", "ccg": "CCG", "anteiku": "Anteiku", "aogiri": "Aogiri Tree", "re": ":RE", "no-org": "No Org"}[category],
         "effectiveObject": ":RE Collection" if category == "re" else {"all": "All Characters", "ccg": "CCG Characters", "anteiku": "Anteiku Characters", "aogiri": "Aogiri Tree Characters", "no-org": "No Organization Characters"}[category],
         "artKey": str(fields.get("12", scene_id)),
         "image": f"scene-art/{str(fields.get('12', scene_id)).lower()}.webp",

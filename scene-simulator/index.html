@@ -28,7 +28,7 @@
           <h2 id="scene-page-title">Scene Enhancement Simulator</h2>
           <p>All included scenes are unlocked. Enhance them independently to compare stat gain, Combat Power, exact Scene Score cost, and CP value per Score.</p>
         </div>
-        <span class="scene-data-badge">91 SCENES · APK DATA</span>
+        <span class="scene-data-badge">73 TAB SCENES · APK DATA</span>
       </header>
 
       <section class="scene-wallet" aria-label="Unlimited Scene Score inventory">
@@ -42,26 +42,33 @@
       </section>
 
       <section class="scene-controls" aria-label="Scene filters and comparison settings">
-        <div class="scene-filter-stack">
-          <div class="scene-view-control">
-            <span>Scene view</span>
-            <div id="scene-view-filters" class="scene-view-filters" role="group" aria-label="Scene view">
-              <button type="button" class="active" aria-pressed="true" data-scene-view="enabled">All Enabled Scenes</button>
-              <button type="button" aria-pressed="false" data-scene-view="all">All Characters</button>
+        <div class="scene-tab-control">
+          <span>Scene tabs</span>
+          <div id="scene-tab-list" class="scene-tab-list" role="tablist" aria-label="Scene collection tabs">
+            <div class="scene-tab-item selected enabled" data-scene-tab-item="all">
+              <button type="button" role="tab" aria-selected="true" data-scene-tab="all">All Characters</button>
+              <label><input type="checkbox" data-scene-tab-enabled="all" checked><span>Active</span></label>
+            </div>
+            <div class="scene-tab-item enabled" data-scene-tab-item="anteiku">
+              <button type="button" role="tab" aria-selected="false" data-scene-tab="anteiku">Anteiku</button>
+              <label><input type="checkbox" data-scene-tab-enabled="anteiku" checked><span>Active</span></label>
+            </div>
+            <div class="scene-tab-item enabled" data-scene-tab-item="no-org">
+              <button type="button" role="tab" aria-selected="false" data-scene-tab="no-org">No Org</button>
+              <label><input type="checkbox" data-scene-tab-enabled="no-org" checked><span>Active</span></label>
+            </div>
+            <div class="scene-tab-item enabled" data-scene-tab-item="aogiri">
+              <button type="button" role="tab" aria-selected="false" data-scene-tab="aogiri">Aogiri Tree</button>
+              <label><input type="checkbox" data-scene-tab-enabled="aogiri" checked><span>Active</span></label>
+            </div>
+            <div class="scene-tab-item enabled" data-scene-tab-item="ccg">
+              <button type="button" role="tab" aria-selected="false" data-scene-tab="ccg">CCG</button>
+              <label><input type="checkbox" data-scene-tab-enabled="ccg" checked><span>Active</span></label>
             </div>
           </div>
-          <div class="scene-faction-control">
-            <span>Enabled Scene groups</span>
-            <div id="scene-faction-filters" class="scene-category-filters" role="group" aria-label="Enabled Scene groups">
-              <button type="button" class="active" aria-pressed="true" data-scene-faction="all">All Characters</button>
-              <button type="button" class="active" aria-pressed="true" data-scene-faction="ccg">CCG</button>
-              <button type="button" class="active" aria-pressed="true" data-scene-faction="anteiku">Anteiku</button>
-              <button type="button" class="active" aria-pressed="true" data-scene-faction="aogiri">Aogiri</button>
-              <button type="button" class="active" aria-pressed="true" data-scene-faction="re">:RE</button>
-              <button type="button" class="active" aria-pressed="true" data-scene-faction="no-org">No Org</button>
-              <button type="button" id="scene-enable-all">Enable all</button>
-            </div>
-            <small id="scene-faction-summary">6 of 6 groups enabled · Used by All Enabled Scenes</small>
+          <div class="scene-tab-options">
+            <label><input id="scene-show-all-enabled" type="checkbox"><span>Show all scenes from active tabs</span></label>
+            <small id="scene-tab-summary">5 of 5 tabs active · Viewing All Characters</small>
           </div>
         </div>
         <label class="scene-search"><span>Search</span><input id="scene-search" type="search" placeholder="Search unlock condition or Scene ID"></label>
@@ -75,7 +82,7 @@
         <span>Per matching unit: <b>ATK × 1.1</b> · <b>DEF × 1.3</b> · <b>HP × 0.07</b>. Derived from 122 paired in-game stat/CP snapshots with 5.25 CP average error. Team CP multiplies by the matching-unit setting above.</span>
       </div>
 
-      <div class="scene-list-heading"><div><strong>Scene Box Nodes</strong><span id="scene-result-count">91 scenes</span></div><span>Click a box to inspect and enhance</span></div>
+      <div class="scene-list-heading"><div><strong>Scene Box Nodes</strong><span id="scene-result-count">12 scenes</span></div><span>Click a box to inspect and enhance</span></div>
       <section id="scene-grid" class="scene-grid" aria-label="Unlocked Scene collection nodes">
         <div class="scene-loading">Loading Scene Collection data…</div>
       </section>
@@ -83,7 +90,7 @@
       <details class="scene-methodology">
         <summary>Accuracy notes and how CP value is ranked</summary>
         <div>
-          <p><strong>Unlocking is not enhancement.</strong> Every box is available in this simulator, while the original APK unlock requirement remains displayed below it.</p>
+          <p><strong>Unlocking is not enhancement.</strong> Every box in the five in-game tabs is available in this simulator, while the original APK unlock requirement remains displayed below it.</p>
           <p><strong>Exact costs.</strong> Each N → LR enhancement uses the quantities and currency IDs stored in CGCollectionEffectLevel. Different currencies remain separate in the modal.</p>
           <p><strong>CP / Score index.</strong> This divides the modeled team CP gain by the total number of required Score items. Scene, Rare, No Org, CCG, Anteiku, and Aogiri Scores remain separate currencies in the cost breakdown.</p>
         </div>
