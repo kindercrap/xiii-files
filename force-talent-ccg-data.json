@@ -1,0 +1,1708 @@
+{
+  "meta": {
+    "faction": "CCG",
+    "certificateItemId": "20242",
+    "certificatesPerCp": 20,
+    "cpPer50000Certificates": 2500,
+    "source": "Tokyo Ghoul: Awakening APK tables (FactionTalentNode, FactionTalentEffect, TranslateForMultiEN)",
+    "note": "Combat Power is an empirical full-CCG-team estimate supplied from in-game testing; special combat effects may not add displayed CP at the same rate."
+  },
+  "nodes": [
+    {
+      "id": "FactionTalent_CCG_01",
+      "row": "core",
+      "column": 1,
+      "name": "Stats Boost I",
+      "description": "Basic stats boost for CCG Characters",
+      "effect": "CCG Character: HP+1000, ATK+50, DEF+50",
+      "cost": 500,
+      "requires": "",
+      "next": [
+        "FactionTalent_CCG_02"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1040_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_20",
+      "row": "advanced",
+      "column": 2,
+      "name": "BLK Chance Boost I",
+      "description": "Block Chance boosted for CCG Characters",
+      "effect": "CCG Character: Block Chance+5%",
+      "cost": 30000,
+      "requires": "FactionTalent_CCG_02",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 20 stars",
+      "iconKey": "1014_p3"
+    },
+    {
+      "id": "FactionTalent_CCG_02",
+      "row": "core",
+      "column": 2,
+      "name": "DEF Boost I",
+      "description": "DEF boost for CCG Characters",
+      "effect": "CCG Character: DEF+150",
+      "cost": 500,
+      "requires": "FactionTalent_CCG_01",
+      "next": [
+        "FactionTalent_CCG_20",
+        "FactionTalent_CCG_03"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1073_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_21",
+      "row": "advanced",
+      "column": 3,
+      "name": "Lifesteal Rate Boost I",
+      "description": "Lifesteal boost for CCG Characters",
+      "effect": "CCG Character: Lifesteal+5%",
+      "cost": 30000,
+      "requires": "FactionTalent_CCG_03",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 40 stars",
+      "iconKey": "1039_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_03",
+      "row": "core",
+      "column": 3,
+      "name": "HP Boost I",
+      "description": "HP boost for CCG Characters",
+      "effect": "CCG Character: HP+3000",
+      "cost": 500,
+      "requires": "FactionTalent_CCG_02",
+      "next": [
+        "FactionTalent_CCG_21",
+        "FactionTalent_CCG_04"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1004_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_22",
+      "row": "advanced",
+      "column": 4,
+      "name": "PEN Rate Boost I",
+      "description": "PEN Rate boost for CCG Characters",
+      "effect": "CCG Character: PEN Rate+5%",
+      "cost": 30000,
+      "requires": "FactionTalent_CCG_04",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 60 stars",
+      "iconKey": "1036_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_04",
+      "row": "core",
+      "column": 4,
+      "name": "Attack Boost I",
+      "description": "ATK boost for CCG Characters",
+      "effect": "CCG Character: ATK+150",
+      "cost": 500,
+      "requires": "FactionTalent_CCG_03",
+      "next": [
+        "FactionTalent_CCG_22",
+        "FactionTalent_CCG_05"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1046_p3"
+    },
+    {
+      "id": "FactionTalent_CCG_23",
+      "row": "advanced",
+      "column": 5,
+      "name": "CRIT DEF Boost I",
+      "description": "CRIT DEF boost for CCG Characters",
+      "effect": "CCG Character: CRIT DEF+5%",
+      "cost": 30000,
+      "requires": "FactionTalent_CCG_05",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 70 stars",
+      "iconKey": "1073_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_05",
+      "row": "core",
+      "column": 5,
+      "name": "DEF Boost II",
+      "description": "DEF boost for CCG Characters",
+      "effect": "CCG Character: DEF+300",
+      "cost": 1000,
+      "requires": "FactionTalent_CCG_04",
+      "next": [
+        "FactionTalent_CCG_23",
+        "FactionTalent_CCG_06"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1073_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_24",
+      "row": "advanced",
+      "column": 6,
+      "name": "Regeneration Rate Boost I",
+      "description": "Regeneration Rate boost for CCG Characters",
+      "effect": "CCG Character: Regeneration Rate+5%",
+      "cost": 30000,
+      "requires": "FactionTalent_CCG_06",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 75 stars",
+      "iconKey": "1076_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_06",
+      "row": "core",
+      "column": 6,
+      "name": "HP Boost II",
+      "description": "HP boost for CCG Characters",
+      "effect": "CCG Character: HP+6000",
+      "cost": 1000,
+      "requires": "FactionTalent_CCG_05",
+      "next": [
+        "FactionTalent_CCG_24",
+        "FactionTalent_CCG_07"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1004_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_25",
+      "row": "advanced",
+      "column": 7,
+      "name": "CRIT Rate Boost I",
+      "description": "CRIT Rate boost for CCG Characters",
+      "effect": "CCG Character: CRIT Rate+5%",
+      "cost": 30000,
+      "requires": "FactionTalent_CCG_07",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 80 stars",
+      "iconKey": "1070_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_07",
+      "row": "core",
+      "column": 7,
+      "name": "ATK Boost II",
+      "description": "ATK boost for CCG Characters",
+      "effect": "CCG Character: ATK+300",
+      "cost": 1000,
+      "requires": "FactionTalent_CCG_06",
+      "next": [
+        "FactionTalent_CCG_25",
+        "FactionTalent_CCG_08"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1046_p3"
+    },
+    {
+      "id": "FactionTalent_CCG_26",
+      "row": "advanced",
+      "column": 8,
+      "name": "CRIT Resist Boost I",
+      "description": "CRIT Resist boost for CCG Characters",
+      "effect": "CCG Character: CRIT Resist+5%",
+      "cost": 30000,
+      "requires": "FactionTalent_CCG_08",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 85 stars",
+      "iconKey": "1066_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_08",
+      "row": "core",
+      "column": 8,
+      "name": "DEF Boost III",
+      "description": "DEF boost for CCG Characters",
+      "effect": "CCG Character: DEF+450",
+      "cost": 1500,
+      "requires": "FactionTalent_CCG_07",
+      "next": [
+        "FactionTalent_CCG_26",
+        "FactionTalent_CCG_09"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1073_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_27",
+      "row": "advanced",
+      "column": 9,
+      "name": "Restoration Rate Boost I",
+      "description": "Restoration Rate boost for CCG Characters",
+      "effect": "CCG Character: Restoration Rate+5%",
+      "cost": 30000,
+      "requires": "FactionTalent_CCG_09",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 90 stars",
+      "iconKey": "1062_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_09",
+      "row": "core",
+      "column": 9,
+      "name": "HP Boost III",
+      "description": "HP boost for CCG Characters",
+      "effect": "CCG Character: HP+9000",
+      "cost": 1500,
+      "requires": "FactionTalent_CCG_08",
+      "next": [
+        "FactionTalent_CCG_27",
+        "FactionTalent_CCG_10"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1004_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_28",
+      "row": "advanced",
+      "column": 10,
+      "name": "CRIT DMG Boost I",
+      "description": "CRIT DMG boost for CCG Characters",
+      "effect": "CCG Character: CRIT DMG+5%",
+      "cost": 30000,
+      "requires": "FactionTalent_CCG_10",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 95 stars",
+      "iconKey": "1062_p3"
+    },
+    {
+      "id": "FactionTalent_CCG_10",
+      "row": "core",
+      "column": 10,
+      "name": "Attack Boost III",
+      "description": "ATK boost for CCG Characters",
+      "effect": "CCG Character: ATK+450",
+      "cost": 1500,
+      "requires": "FactionTalent_CCG_09",
+      "next": [
+        "FactionTalent_CCG_28",
+        "FactionTalent_CCG_11"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1046_p3"
+    },
+    {
+      "id": "FactionTalent_CCG_29",
+      "row": "advanced",
+      "column": 11,
+      "name": "Block Chance Boost II",
+      "description": "Block Chance boosted for CCG Characters",
+      "effect": "CCG Character: Block Chance+7%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_11",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 100 stars",
+      "iconKey": "1014_p3"
+    },
+    {
+      "id": "FactionTalent_CCG_11",
+      "row": "core",
+      "column": 11,
+      "name": "DEF Boost IV",
+      "description": "DEF boost for CCG Characters",
+      "effect": "CCG Character: DEF+600",
+      "cost": 2000,
+      "requires": "FactionTalent_CCG_10",
+      "next": [
+        "FactionTalent_CCG_29",
+        "FactionTalent_CCG_12"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1073_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_30",
+      "row": "advanced",
+      "column": 12,
+      "name": "Lifesteal Rate Boost II",
+      "description": "Lifesteal boost for CCG Characters",
+      "effect": "CCG Character: Lifesteal+7%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_12",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 105 stars",
+      "iconKey": "1039_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_12",
+      "row": "core",
+      "column": 12,
+      "name": "HP Boost IV",
+      "description": "HP boost for CCG Characters",
+      "effect": "CCG Character: HP+12000",
+      "cost": 2000,
+      "requires": "FactionTalent_CCG_11",
+      "next": [
+        "FactionTalent_CCG_30",
+        "FactionTalent_CCG_13"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1004_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_31",
+      "row": "advanced",
+      "column": 13,
+      "name": "PEN Rate Boost II",
+      "description": "PEN Rate boost for CCG Characters",
+      "effect": "CCG Character: PEN Rate+7%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_13",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 110 stars",
+      "iconKey": "1036_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_13",
+      "row": "core",
+      "column": 13,
+      "name": "ATK Boost IV",
+      "description": "ATK boost for CCG Characters",
+      "effect": "CCG Character: ATK+600",
+      "cost": 2000,
+      "requires": "FactionTalent_CCG_12",
+      "next": [
+        "FactionTalent_CCG_31",
+        "FactionTalent_CCG_14"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1046_p3"
+    },
+    {
+      "id": "FactionTalent_CCG_32",
+      "row": "advanced",
+      "column": 14,
+      "name": "CRIT DEF Boost II",
+      "description": "CRIT DEF boost for CCG Characters",
+      "effect": "CCG Character: CRIT DEF+7%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_14",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 115 stars",
+      "iconKey": "1073_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_14",
+      "row": "core",
+      "column": 14,
+      "name": "DEF Boost V",
+      "description": "DEF boost for CCG Characters",
+      "effect": "CCG Character: DEF+750",
+      "cost": 2500,
+      "requires": "FactionTalent_CCG_13",
+      "next": [
+        "FactionTalent_CCG_32",
+        "FactionTalent_CCG_15"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1073_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_33",
+      "row": "advanced",
+      "column": 15,
+      "name": "Regeneration Rate Boost II",
+      "description": "Regeneration Rate boost for CCG Characters",
+      "effect": "CCG Character: Regeneration Rate+7%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_15",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 120 stars",
+      "iconKey": "1076_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_15",
+      "row": "core",
+      "column": 15,
+      "name": "HP Boost V",
+      "description": "HP boost for CCG Characters",
+      "effect": "CCG Character: HP+15000",
+      "cost": 2500,
+      "requires": "FactionTalent_CCG_14",
+      "next": [
+        "FactionTalent_CCG_33",
+        "FactionTalent_CCG_16"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1004_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_34",
+      "row": "advanced",
+      "column": 16,
+      "name": "CRIT Rate Boost II",
+      "description": "CRIT Rate boost for CCG Characters",
+      "effect": "CCG Character: CRIT Rate+7%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_16",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 125 stars",
+      "iconKey": "1070_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_16",
+      "row": "core",
+      "column": 16,
+      "name": "ATK Boost V",
+      "description": "ATK boost for CCG Characters",
+      "effect": "CCG Character: ATK+750",
+      "cost": 2500,
+      "requires": "FactionTalent_CCG_15",
+      "next": [
+        "FactionTalent_CCG_34",
+        "FactionTalent_CCG_17"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1046_p3"
+    },
+    {
+      "id": "FactionTalent_CCG_35",
+      "row": "advanced",
+      "column": 17,
+      "name": "CRIT Resist Boost II",
+      "description": "CRIT Resist boost for CCG Characters",
+      "effect": "CCG Character: CRIT Resist+7%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_17",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 130 stars",
+      "iconKey": "1066_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_17",
+      "row": "core",
+      "column": 17,
+      "name": "DEF Boost VI",
+      "description": "DEF boost for CCG Characters",
+      "effect": "CCG Character: DEF+900",
+      "cost": 3000,
+      "requires": "FactionTalent_CCG_16",
+      "next": [
+        "FactionTalent_CCG_35",
+        "FactionTalent_CCG_18"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1073_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_36",
+      "row": "advanced",
+      "column": 18,
+      "name": "Restoration Rate Boost II",
+      "description": "Restoration Rate boost for CCG Characters",
+      "effect": "CCG Character: Restoration Rate+7%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_18",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 135 stars",
+      "iconKey": "1062_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_18",
+      "row": "core",
+      "column": 18,
+      "name": "HP Boost VI",
+      "description": "HP boost for CCG Characters",
+      "effect": "CCG Character: HP+18000",
+      "cost": 3000,
+      "requires": "FactionTalent_CCG_17",
+      "next": [
+        "FactionTalent_CCG_36",
+        "FactionTalent_CCG_19"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1004_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_37",
+      "row": "advanced",
+      "column": 19,
+      "name": "CRIT DMG Boost II",
+      "description": "CRIT DMG boost for CCG Characters",
+      "effect": "CCG Character: CRIT DMG+7%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_19",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 140 stars",
+      "iconKey": "1062_p3"
+    },
+    {
+      "id": "FactionTalent_CCG_19",
+      "row": "core",
+      "column": 19,
+      "name": "ATK Boost VI",
+      "description": "ATK boost for CCG Characters",
+      "effect": "CCG Character: ATK+900",
+      "cost": 3000,
+      "requires": "FactionTalent_CCG_18",
+      "next": [
+        "FactionTalent_CCG_37",
+        "FactionTalent_CCG_m20"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1046_p3"
+    },
+    {
+      "id": "FactionTalent_CCG_a38",
+      "row": "advanced",
+      "column": 20,
+      "name": "DMG Dealt IncreaseⅠ",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m20",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 143 stars",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m20",
+      "row": "core",
+      "column": 20,
+      "name": "Damage Taken Reduction I",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 4000,
+      "requires": "FactionTalent_CCG_19",
+      "next": [
+        "FactionTalent_CCG_a38",
+        "FactionTalent_CCG_m21"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a39",
+      "row": "advanced",
+      "column": 21,
+      "name": "Damage Dealt Increase Ⅱ",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m21",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 146 stars",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m21",
+      "row": "core",
+      "column": 21,
+      "name": "Damage Taken Reduction Ⅱ",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 4000,
+      "requires": "FactionTalent_CCG_m20",
+      "next": [
+        "FactionTalent_CCG_a39",
+        "FactionTalent_CCG_m22"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a40",
+      "row": "advanced",
+      "column": 22,
+      "name": "Damage Dealt Increase Ⅲ",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m22",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 149 stars",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m22",
+      "row": "core",
+      "column": 22,
+      "name": "Damage Taken Reduction Ⅲ",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 4000,
+      "requires": "FactionTalent_CCG_m21",
+      "next": [
+        "FactionTalent_CCG_a40",
+        "FactionTalent_CCG_m23"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a41",
+      "row": "advanced",
+      "column": 23,
+      "name": "Damage Dealt Increase Ⅳ",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m23",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 152 stars",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m23",
+      "row": "core",
+      "column": 23,
+      "name": "Damage Taken Reduction Ⅳ",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 5000,
+      "requires": "FactionTalent_CCG_m22",
+      "next": [
+        "FactionTalent_CCG_a41",
+        "FactionTalent_CCG_m24"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a42",
+      "row": "advanced",
+      "column": 24,
+      "name": "Damage Dealt Increase Ⅴ",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m24",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 155 stars",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m24",
+      "row": "core",
+      "column": 24,
+      "name": "Damage Taken Reduction Ⅴ",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 5000,
+      "requires": "FactionTalent_CCG_m23",
+      "next": [
+        "FactionTalent_CCG_a42",
+        "FactionTalent_CCG_m25"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a43",
+      "row": "advanced",
+      "column": 25,
+      "name": "Damage Dealt Increase Ⅵ",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m25",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 158 stars",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m25",
+      "row": "core",
+      "column": 25,
+      "name": "Damage Taken Reduction Ⅵ",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 5000,
+      "requires": "FactionTalent_CCG_m24",
+      "next": [
+        "FactionTalent_CCG_a43",
+        "FactionTalent_CCG_m26"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a44",
+      "row": "advanced",
+      "column": 26,
+      "name": "Damage Dealt Increase Ⅶ",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m26",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 161 stars",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m26",
+      "row": "core",
+      "column": 26,
+      "name": "Damage Taken Reduction Ⅶ",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m25",
+      "next": [
+        "FactionTalent_CCG_a44",
+        "FactionTalent_CCG_m27"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a45",
+      "row": "advanced",
+      "column": 27,
+      "name": "Damage Dealt Increase Ⅷ",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m27",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 164 stars",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m27",
+      "row": "core",
+      "column": 27,
+      "name": "Damage Taken Reduction Ⅷ",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m26",
+      "next": [
+        "FactionTalent_CCG_a45",
+        "FactionTalent_CCG_m28"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a46",
+      "row": "advanced",
+      "column": 28,
+      "name": "Damage Dealt Increase Ⅸ",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m28",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reaches 167 stars",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m28",
+      "row": "core",
+      "column": 28,
+      "name": "Damage Taken Reduction Ⅸ",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m27",
+      "next": [
+        "FactionTalent_CCG_a46",
+        "FactionTalent_CCG_m29"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a47",
+      "row": "advanced",
+      "column": 29,
+      "name": "DMG Dealt Increase X",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m29",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 170 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m29",
+      "row": "core",
+      "column": 29,
+      "name": "DMG Taken Reduction X",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m28",
+      "next": [
+        "FactionTalent_CCG_a47",
+        "FactionTalent_CCG_m30"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a48",
+      "row": "advanced",
+      "column": 30,
+      "name": "DMG Dealt Increase XI",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m30",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 173 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m30",
+      "row": "core",
+      "column": 30,
+      "name": "DMG Taken Reduction XI",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m29",
+      "next": [
+        "FactionTalent_CCG_a48",
+        "FactionTalent_CCG_m31"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a49",
+      "row": "advanced",
+      "column": 31,
+      "name": "DMG Dealt Increase XII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m31",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 176 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m31",
+      "row": "core",
+      "column": 31,
+      "name": "DMG Taken Reduction XII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m30",
+      "next": [
+        "FactionTalent_CCG_a49",
+        "FactionTalent_CCG_m32"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a50",
+      "row": "advanced",
+      "column": 32,
+      "name": "DMG Dealt Increase XIII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m32",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 179 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m32",
+      "row": "core",
+      "column": 32,
+      "name": "DMG Taken Reduction XIII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m31",
+      "next": [
+        "FactionTalent_CCG_a50",
+        "FactionTalent_CCG_m33"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a51",
+      "row": "advanced",
+      "column": 33,
+      "name": "DMG Dealt Increase XIV",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m33",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 182 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m33",
+      "row": "core",
+      "column": 33,
+      "name": "DMG Taken Reduction XIV",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m32",
+      "next": [
+        "FactionTalent_CCG_a51",
+        "FactionTalent_CCG_m34"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a52",
+      "row": "advanced",
+      "column": 34,
+      "name": "DMG Dealt Increase XV",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m34",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 185 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m34",
+      "row": "core",
+      "column": 34,
+      "name": "DMG Taken Reduction XV",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m33",
+      "next": [
+        "FactionTalent_CCG_a52",
+        "FactionTalent_CCG_m35"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a53",
+      "row": "advanced",
+      "column": 35,
+      "name": "DMG Dealt Increase XVI",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m35",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 188 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m35",
+      "row": "core",
+      "column": 35,
+      "name": "DMG Taken Reduction XVI",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m34",
+      "next": [
+        "FactionTalent_CCG_a53",
+        "FactionTalent_CCG_m36"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a54",
+      "row": "advanced",
+      "column": 36,
+      "name": "DMG Dealt Increase XVII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m36",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 191 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m36",
+      "row": "core",
+      "column": 36,
+      "name": "DMG Taken Reduction XVII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m35",
+      "next": [
+        "FactionTalent_CCG_a54",
+        "FactionTalent_CCG_m37"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a55",
+      "row": "advanced",
+      "column": 37,
+      "name": "DMG Dealt Increase XVIII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m37",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 194 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m37",
+      "row": "core",
+      "column": 37,
+      "name": "DMG Taken Reduction XVIII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m36",
+      "next": [
+        "FactionTalent_CCG_a55",
+        "FactionTalent_CCG_m38"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a56",
+      "row": "advanced",
+      "column": 38,
+      "name": "DMG Dealt Increase XIX",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m38",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 197 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m38",
+      "row": "core",
+      "column": 38,
+      "name": "DMG Taken Reduction XIX",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m37",
+      "next": [
+        "FactionTalent_CCG_a56",
+        "FactionTalent_CCG_m39"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a57",
+      "row": "advanced",
+      "column": 39,
+      "name": "DMG Dealt Increase XX",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m39",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 200 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m39",
+      "row": "core",
+      "column": 39,
+      "name": "DMG Taken Reduction XX",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m38",
+      "next": [
+        "FactionTalent_CCG_a57",
+        "FactionTalent_CCG_m40"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a58",
+      "row": "advanced",
+      "column": 40,
+      "name": "Damage Taken Reduction XXI",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m40",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 203 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m40",
+      "row": "core",
+      "column": 40,
+      "name": "Damage Dealt Increase XXI",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m39",
+      "next": [
+        "FactionTalent_CCG_a58",
+        "FactionTalent_CCG_m41"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a59",
+      "row": "advanced",
+      "column": 41,
+      "name": "Damage Taken Reduction XXII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m41",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 206 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m41",
+      "row": "core",
+      "column": 41,
+      "name": "Damage Dealt Increase XXII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m40",
+      "next": [
+        "FactionTalent_CCG_a59",
+        "FactionTalent_CCG_m42"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a60",
+      "row": "advanced",
+      "column": 42,
+      "name": "Damage Taken Reduction XXIII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m42",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 209 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m42",
+      "row": "core",
+      "column": 42,
+      "name": "Damage Dealt Increase XXIII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m41",
+      "next": [
+        "FactionTalent_CCG_a60",
+        "FactionTalent_CCG_m43"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a61",
+      "row": "advanced",
+      "column": 43,
+      "name": "Damage Taken Reduction XXIV",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m43",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 212 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m43",
+      "row": "core",
+      "column": 43,
+      "name": "Damage Dealt Increase XXIV",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m42",
+      "next": [
+        "FactionTalent_CCG_a61",
+        "FactionTalent_CCG_m44"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a62",
+      "row": "advanced",
+      "column": 44,
+      "name": "Damage Taken Reduction XXV",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m44",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 215 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m44",
+      "row": "core",
+      "column": 44,
+      "name": "Damage Dealt Increase XXV",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m43",
+      "next": [
+        "FactionTalent_CCG_a62",
+        "FactionTalent_CCG_m45"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a63",
+      "row": "advanced",
+      "column": 45,
+      "name": "Damage Taken Reduction XXVI",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m45",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 218 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m45",
+      "row": "core",
+      "column": 45,
+      "name": "Damage Dealt Increase XXVI",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m44",
+      "next": [
+        "FactionTalent_CCG_a63",
+        "FactionTalent_CCG_m46"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a64",
+      "row": "advanced",
+      "column": 46,
+      "name": "Damage Taken Reduction XXVII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m46",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 221 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m46",
+      "row": "core",
+      "column": 46,
+      "name": "Damage Dealt Increase XXVII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m45",
+      "next": [
+        "FactionTalent_CCG_a64",
+        "FactionTalent_CCG_m47"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a65",
+      "row": "advanced",
+      "column": 47,
+      "name": "Damage Taken Reduction XXVIII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m47",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 224 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m47",
+      "row": "core",
+      "column": 47,
+      "name": "Damage Dealt Increase XXVIII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m46",
+      "next": [
+        "FactionTalent_CCG_a65",
+        "FactionTalent_CCG_m48"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a66",
+      "row": "advanced",
+      "column": 48,
+      "name": "Damage Taken Reduction XXIX",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m48",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 227 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m48",
+      "row": "core",
+      "column": 48,
+      "name": "Damage Dealt Increase XXIX",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m47",
+      "next": [
+        "FactionTalent_CCG_a66",
+        "FactionTalent_CCG_m49"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a67",
+      "row": "advanced",
+      "column": 49,
+      "name": "Damage Taken Reduction XXX",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m49",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 230 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m49",
+      "row": "core",
+      "column": 49,
+      "name": "Damage Dealt Increase XXX",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m48",
+      "next": [
+        "FactionTalent_CCG_a67",
+        "FactionTalent_CCG_m50"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a68",
+      "row": "advanced",
+      "column": 50,
+      "name": "Damage Taken Reduction XXXI",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m50",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 233 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m50",
+      "row": "core",
+      "column": 50,
+      "name": "Damage Dealt Increase XXXI",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m49",
+      "next": [
+        "FactionTalent_CCG_a68",
+        "FactionTalent_CCG_m51"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a69",
+      "row": "advanced",
+      "column": 51,
+      "name": "Damage Taken Reduction XXXII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m51",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 236 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m51",
+      "row": "core",
+      "column": 51,
+      "name": "Damage Dealt Increase XXXII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m50",
+      "next": [
+        "FactionTalent_CCG_a69",
+        "FactionTalent_CCG_m52"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a70",
+      "row": "advanced",
+      "column": 52,
+      "name": "Damage Taken Reduction XXXIII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m52",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 239 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m52",
+      "row": "core",
+      "column": 52,
+      "name": "Damage Dealt Increase XXXIII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m51",
+      "next": [
+        "FactionTalent_CCG_a70",
+        "FactionTalent_CCG_m53"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a71",
+      "row": "advanced",
+      "column": 53,
+      "name": "Damage Taken Reduction XXXIV",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m53",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 242 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m53",
+      "row": "core",
+      "column": 53,
+      "name": "Damage Dealt Increase XXXIV",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m52",
+      "next": [
+        "FactionTalent_CCG_a71",
+        "FactionTalent_CCG_m54"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a72",
+      "row": "advanced",
+      "column": 54,
+      "name": "Damage Taken Reduction XXXV",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m54",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 245 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m54",
+      "row": "core",
+      "column": 54,
+      "name": "Damage Dealt Increase XXXV",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m53",
+      "next": [
+        "FactionTalent_CCG_a72",
+        "FactionTalent_CCG_m55"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a73",
+      "row": "advanced",
+      "column": 55,
+      "name": "Damage Taken Reduction XXXVI",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m55",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 248 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m55",
+      "row": "core",
+      "column": 55,
+      "name": "Damage Dealt Increase XXXVI",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m54",
+      "next": [
+        "FactionTalent_CCG_a73",
+        "FactionTalent_CCG_m56"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a74",
+      "row": "advanced",
+      "column": 56,
+      "name": "Damage Taken Reduction XXXVII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m56",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 251 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m56",
+      "row": "core",
+      "column": 56,
+      "name": "Damage Dealt Increase XXXVII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m55",
+      "next": [
+        "FactionTalent_CCG_a74",
+        "FactionTalent_CCG_m57"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a75",
+      "row": "advanced",
+      "column": 57,
+      "name": "Damage Taken Reduction XXXVIII",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m57",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 254 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m57",
+      "row": "core",
+      "column": 57,
+      "name": "Damage Dealt Increase XXXVIII",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m56",
+      "next": [
+        "FactionTalent_CCG_a75",
+        "FactionTalent_CCG_m58"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a76",
+      "row": "advanced",
+      "column": 58,
+      "name": "Damage Taken Reduction XXXIX",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m58",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 257 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m58",
+      "row": "core",
+      "column": 58,
+      "name": "Damage Dealt Increase XXXIX",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m57",
+      "next": [
+        "FactionTalent_CCG_a76",
+        "FactionTalent_CCG_m59"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    },
+    {
+      "id": "FactionTalent_CCG_a77",
+      "row": "advanced",
+      "column": 59,
+      "name": "Damage Taken Reduction XL",
+      "description": "Damage Taken Reduction for CCG Characters",
+      "effect": "In battle, reduce CCG Characters' damage taken by 0.5%",
+      "cost": 50000,
+      "requires": "FactionTalent_CCG_m59",
+      "next": [],
+      "unlockRequirement": "The total stars of CCG Characters reach 260 stars.",
+      "iconKey": "1050_p1"
+    },
+    {
+      "id": "FactionTalent_CCG_m59",
+      "row": "core",
+      "column": 59,
+      "name": "Damage Dealt Increase XL",
+      "description": "Damage Dealt Increase for CCG Characters",
+      "effect": "In battle, increase CCG Characters' damage dealt by 0.5%",
+      "cost": 8000,
+      "requires": "FactionTalent_CCG_m58",
+      "next": [
+        "FactionTalent_CCG_a77"
+      ],
+      "unlockRequirement": "",
+      "iconKey": "1050_p2"
+    }
+  ]
+}

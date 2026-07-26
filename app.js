@@ -27,6 +27,37 @@ const battleSimulatorState = {
   playbackToken: 0
 };
 
+const damageSimulatorState = {
+  teams: {
+    left: { slots: ["", "", "", "", ""], maxTalents: [false, false, false, false, false] },
+    right: { slots: ["", "", "", "", ""], maxTalents: [false, false, false, false, false] }
+  },
+  runs: 500,
+  seed: 5081,
+  targetHp: 1,
+  targetDef: 1,
+  includeKits: true,
+  maxInvestment: false,
+  result: null
+};
+
+const forceTalentState = {
+  data: null,
+  active: new Set(),
+  baseline: new Set(),
+  selected: "",
+};
+
+const sceneSimulatorState = {
+  data: null,
+  levels: {},
+  category: "all-scenes",
+  query: "",
+  sort: "max-cp",
+  teamSize: 5,
+  activeId: ""
+};
+
 const BATTLE_SIMULATOR_TEST_PRESET = {
   left: ["1102", "1150", "1116", "1169", "1170"],
   right: ["1168", "1160", "1162", "1144", "1166"]
@@ -56,7 +87,7 @@ const SIMULATOR_MAX_INVESTMENT_PROFILE = Object.freeze({
 
 const translations = {
   en: {
-    subtitle: "Tokyo Ghoul Awakening", archive: "Unit Archive", battle: "CP Battle", simulator: "Battle Simulator", builder: "Team Building", carnival: "Carnival Banner Simulator", potentialWheel: "Potential Wheel Simulator",
+    subtitle: "Tokyo Ghoul Awakening", archive: "Unit Archive", battle: "CP Battle", simulator: "Battle Simulator", damageSimulator: "Damage Simulator", builder: "Team Building", forceTalent: "Force Talent Simulator", sceneSimulator: "Scene Simulator", carnival: "Carnival Banner Simulator", potentialWheel: "Potential Wheel Simulator",
     localDatabase: "Local character database", rarity: "Rarity", faction: "Faction", sort: "Sort by", searchName: "Search by name",
     all: "All", ccg: "CCG (High & Low Rank)", anteiku: "Anteiku", noOrg: "No Org", defaultSort: "Default",
     cpHigh: "CP: highest to lowest", cpLow: "CP: lowest to highest", newest: "Release: newest first", oldest: "Release: oldest first",
@@ -70,7 +101,9 @@ const translations = {
     teamStrategy: "Team strategy & goal", teamStrategyPlaceholder: "Explain why this team works, its playstyle, and its goal...", shareTeam: "Share Team"
   },
   zh: {
-    subtitle: "东京喰种：觉醒", archive: "角色档案", battle: "战力对决", builder: "队伍编成", potentialWheel: "潜能转盘模拟器",
+    forceTalent: "CCG Force Talent Simulator",
+    sceneSimulator: "Scene Simulator",
+    subtitle: "东京喰种：觉醒", archive: "角色档案", battle: "战力对决", simulator: "战斗模拟器", damageSimulator: "伤害模拟器", builder: "队伍编成", carnival: "嘉年华招募模拟器", potentialWheel: "潜能转盘模拟器",
     localDatabase: "本地角色数据库", rarity: "稀有度", faction: "阵营", sort: "排序", searchName: "按名称搜索",
     all: "全部", ccg: "CCG（高阶与低阶）", anteiku: "安定区", noOrg: "无所属", defaultSort: "默认",
     cpHigh: "战力：从高到低", cpLow: "战力：从低到高", newest: "发布日期：最新优先", oldest: "发布日期：最早优先",
@@ -166,6 +199,7 @@ async function loadCatalog() {
     render();
     renderTeamBuilder();
     initializeBattleSimulator();
+    initializeDamageSimulator();
     initializeCarnival();
     applyLanguage();
   } catch (error) {
@@ -185,7 +219,10 @@ function applyLanguage() {
   document.querySelector(".header-note").textContent = t("localDatabase");
   document.querySelector('[data-view="archive"]').textContent = t("archive");
   document.querySelector('[data-view="simulator"]').textContent = t("simulator");
+  document.querySelector('[data-view="damage-simulator"]').textContent = t("damageSimulator");
   document.querySelector('[data-view="builder"]').textContent = t("builder");
+  document.querySelector('[data-view="force-talent"]').textContent = t("forceTalent");
+  document.querySelector('[data-view="scene-simulator"]').textContent = t("sceneSimulator");
   document.querySelector('[data-view="carnival"]').textContent = t("carnival");
   document.querySelector('[data-view="potential-wheel"]').textContent = t("potentialWheel");
   document.querySelector("#rarity-filter").closest("label").querySelector("span").textContent = t("rarity");
@@ -573,6 +610,8 @@ function refreshBattlePicker() {
     battlePickerResults.innerHTML = builderPickerResultsMarkup(activeBattlePicker.stage, activeBattlePicker.role, activeBattlePicker.slot, faction, search);
   } else if (activeBattlePicker.context === "simulator") {
     battlePickerResults.innerHTML = simulatorPickerResultsMarkup(activeBattlePicker.side, activeBattlePicker.slot, faction, search);
+  } else if (activeBattlePicker.context === "damage") {
+    battlePickerResults.innerHTML = damagePickerResultsMarkup(activeBattlePicker.side, activeBattlePicker.slot, faction, search);
   } else {
     battlePickerResults.innerHTML = pickerResultsMarkup(activeBattlePicker.side, activeBattlePicker.slot, activeBattlePicker.role, faction, search);
   }
@@ -656,7 +695,10 @@ function renderBattle() {
 function switchView(view) {
   document.querySelector("#archive-view").hidden = view !== "archive";
   document.querySelector("#battle-simulator-view").hidden = view !== "simulator";
+  document.querySelector("#damage-simulator-view").hidden = view !== "damage-simulator";
   document.querySelector("#team-builder-view").hidden = view !== "builder";
+  document.querySelector("#force-talent-view").hidden = view !== "force-talent";
+  document.querySelector("#scene-simulator-view").hidden = view !== "scene-simulator";
   document.querySelector("#carnival-view").hidden = view !== "carnival";
   document.querySelector("#potential-wheel-view").hidden = view !== "potential-wheel";
   document.querySelectorAll(".app-tab").forEach(tab => {
@@ -665,6 +707,402 @@ function switchView(view) {
     tab.setAttribute("aria-selected", String(active));
   });
   if (view === "simulator") renderBattleSimulatorSetup();
+  if (view === "damage-simulator") renderDamageSimulatorSetup();
+}
+
+function forceTalentNodeBadge(node) {
+  const text = `${node.name} ${node.effect}`.toUpperCase();
+  if (text.includes("LIFESTEAL")) return "LIFE";
+  if (text.includes("BLOCK")) return "BLK";
+  if (text.includes("PEN RATE") || text.includes("PENETRATION")) return "PEN";
+  if (text.includes("CRIT DMG")) return "CDMG";
+  if (text.includes("CRIT DEF")) return "CDEF";
+  if (text.includes("CRIT")) return "CRIT";
+  if (text.includes("RESTORATION") || text.includes("HEAL")) return "HEAL";
+  if (text.includes("REGEN")) return "REG";
+  if (text.includes("DAMAGE")) return "DMG";
+  if (text.includes("ATK")) return "ATK";
+  if (text.includes("DEF")) return "DEF";
+  if (text.includes("HP")) return "HP";
+  return node.row === "advanced" ? "ADV" : "STAT";
+}
+
+function forceTalentSpent() {
+  if (!forceTalentState.data) return 0;
+  return forceTalentState.data.nodes.reduce((sum, node) => sum + (forceTalentState.active.has(node.id) ? node.cost : 0), 0);
+}
+
+function saveForceTalentState() {
+  localStorage.setItem("xiii-force-talent-active", JSON.stringify([...forceTalentState.active]));
+  localStorage.setItem("xiii-force-talent-baseline", JSON.stringify([...forceTalentState.baseline]));
+}
+
+function forceTalentActivatePath(id, nodeMap) {
+  const node = nodeMap.get(id);
+  if (!node) return;
+  if (node.requires && !forceTalentState.active.has(node.requires)) forceTalentActivatePath(node.requires, nodeMap);
+  forceTalentState.active.add(id);
+}
+
+function forceTalentDeactivateBranch(id, nodes) {
+  forceTalentState.active.delete(id);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    nodes.forEach(node => {
+      if (forceTalentState.active.has(node.id) && node.requires && !forceTalentState.active.has(node.requires)) {
+        forceTalentState.active.delete(node.id);
+        changed = true;
+      }
+    });
+  }
+}
+
+function renderForceTalentDetail() {
+  const detail = document.querySelector("#force-talent-detail");
+  const node = forceTalentState.data?.nodes.find(item => item.id === forceTalentState.selected);
+  if (!detail || !node) return;
+  const active = forceTalentState.active.has(node.id);
+  const baseline = forceTalentState.baseline.has(node.id);
+  detail.classList.toggle("active", active);
+  detail.innerHTML = `
+    <div class="force-detail-icon">${escapeHtml(forceTalentNodeBadge(node))}</div>
+    <div class="force-detail-copy">
+      <span>${node.row === "advanced" ? "ADVANCED EFFECT" : "CORE STAT"} · NODE ${node.column}</span>
+      <strong>${escapeHtml(node.name)}</strong>
+      <p>${escapeHtml(node.description)}</p>
+      <em>${escapeHtml(node.effect)}</em>
+    </div>
+    <div class="force-detail-cost"><span>TALENT CERTIFICATES</span><strong>${formatNumber(node.cost)}</strong><small>${baseline ? "BASELINE" : active ? "NEWLY ACTIVE" : "INACTIVE"}</small></div>`;
+}
+
+function renderForceTalentSimulator() {
+  if (!forceTalentState.data) return;
+  const nodes = forceTalentState.data.nodes;
+  const nodeMap = new Map(nodes.map(node => [node.id, node]));
+  const tree = document.querySelector("#force-talent-tree");
+  const spent = forceTalentSpent();
+  const baselineSpent = nodes.reduce((sum, node) => sum + (forceTalentState.baseline.has(node.id) ? node.cost : 0), 0);
+  const addedSpent = Math.max(0, spent - baselineSpent);
+  const estimatedCp = Math.floor(addedSpent / forceTalentState.data.meta.certificatesPerCp);
+
+  document.querySelector("#force-talent-active-count").textContent = `${forceTalentState.active.size} / ${nodes.length}`;
+  document.querySelector("#force-talent-spent").textContent = formatNumber(spent);
+  document.querySelector("#force-talent-added-spent").textContent = `+${formatNumber(addedSpent)}`;
+  document.querySelector("#force-talent-cp").textContent = `+${formatNumber(estimatedCp)} CP`;
+
+  tree.innerHTML = `<div class="force-tree-grid" style="--force-columns:${Math.max(...nodes.map(node => node.column))}">${nodes.map(node => {
+    const active = forceTalentState.active.has(node.id);
+    const baseline = forceTalentState.baseline.has(node.id);
+    const locked = Boolean(node.requires && !forceTalentState.active.has(node.requires));
+    const selected = forceTalentState.selected === node.id;
+    const requirement = node.requires ? nodeMap.get(node.requires) : null;
+    return `<button class="force-node ${node.row} ${active ? "active" : ""} ${baseline ? "baseline" : ""} ${locked ? "locked" : ""} ${selected ? "selected" : ""}" type="button" data-force-node="${escapeHtml(node.id)}" style="--force-col:${node.column}" aria-pressed="${active}" title="${baseline ? "Saved baseline node" : locked && requirement ? `Activates required path through ${escapeHtml(requirement.name)}` : escapeHtml(node.effect)}">
+      <span class="force-node-icon">${escapeHtml(forceTalentNodeBadge(node))}</span>
+      <span class="force-node-copy"><strong>${escapeHtml(node.name)}</strong><small>${escapeHtml(node.effect)}</small></span>
+      <span class="force-node-cost">${formatNumber(node.cost)}</span>
+      <span class="force-node-state">${baseline ? "BASE" : active ? "✓" : locked ? "LOCK" : "+"}</span>
+    </button>`;
+  }).join("")}</div>`;
+  renderForceTalentDetail();
+}
+
+async function initializeForceTalentSimulator() {
+  const tree = document.querySelector("#force-talent-tree");
+  const status = document.querySelector("#force-talent-status");
+  try {
+    forceTalentState.data = await fetch("./force-talent-ccg-data.json").then(checkResponse).then(response => response.json());
+    const validIds = new Set(forceTalentState.data.nodes.map(node => node.id));
+    try {
+      const saved = JSON.parse(localStorage.getItem("xiii-force-talent-active") || "[]");
+      forceTalentState.active = new Set(Array.isArray(saved) ? saved.filter(id => validIds.has(id)) : []);
+    } catch { forceTalentState.active = new Set(); }
+    const savedBaselineRaw = localStorage.getItem("xiii-force-talent-baseline");
+    if (savedBaselineRaw === null) {
+      forceTalentState.baseline = new Set(forceTalentState.active);
+      saveForceTalentState();
+    } else {
+      try {
+        const savedBaseline = JSON.parse(savedBaselineRaw || "[]");
+        forceTalentState.baseline = new Set(Array.isArray(savedBaseline) ? savedBaseline.filter(id => validIds.has(id)) : []);
+      } catch { forceTalentState.baseline = new Set(forceTalentState.active); }
+      forceTalentState.baseline.forEach(id => forceTalentState.active.add(id));
+    }
+    forceTalentState.selected = forceTalentState.data.nodes.find(node => node.row === "core")?.id || forceTalentState.data.nodes[0]?.id || "";
+    tree.addEventListener("click", event => {
+      const button = event.target.closest("[data-force-node]");
+      if (!button) return;
+      const id = button.dataset.forceNode;
+      const nodeMap = new Map(forceTalentState.data.nodes.map(node => [node.id, node]));
+      const wasActive = forceTalentState.active.has(id);
+      if (wasActive && forceTalentState.baseline.has(id)) {
+        forceTalentState.selected = id;
+        status.textContent = "This node belongs to your saved baseline and stays active. Use Set current as baseline after adding more progress.";
+        renderForceTalentSimulator();
+        return;
+      }
+      const before = forceTalentState.active.size;
+      if (wasActive) forceTalentDeactivateBranch(id, forceTalentState.data.nodes);
+      else forceTalentActivatePath(id, nodeMap);
+      forceTalentState.selected = id;
+      const changed = Math.abs(forceTalentState.active.size - before);
+      status.textContent = wasActive
+        ? `${changed} node${changed === 1 ? "" : "s"} deactivated with dependent paths.`
+        : `${changed} node${changed === 1 ? "" : "s"} activated${changed > 1 ? " including prerequisites" : ""}.`;
+      saveForceTalentState();
+      renderForceTalentSimulator();
+    });
+    document.querySelector("#force-talent-save-baseline").addEventListener("click", () => {
+      forceTalentState.baseline = new Set(forceTalentState.active);
+      status.textContent = `${forceTalentState.baseline.size} active nodes saved as your new baseline. Additional CP is now +0.`;
+      saveForceTalentState();
+      renderForceTalentSimulator();
+    });
+    document.querySelector("#force-talent-reset").addEventListener("click", () => {
+      forceTalentState.active = new Set(forceTalentState.baseline);
+      status.textContent = "Returned to your saved account baseline. Additional Certificates and CP reset to zero.";
+      saveForceTalentState();
+      renderForceTalentSimulator();
+    });
+    renderForceTalentSimulator();
+  } catch (error) {
+    tree.innerHTML = `<div class="force-tree-loading error">Could not load Force Talent data: ${escapeHtml(error.message)}</div>`;
+  }
+}
+
+function sceneCurrentLevel(scene) {
+  return Math.max(1, Math.min(scene.maxLevel, Number(sceneSimulatorState.levels[scene.id]) || 1));
+}
+
+function sceneCurrentStep(scene) {
+  return scene.levels[sceneCurrentLevel(scene) - 1];
+}
+
+function sceneScoreTotal(costs = []) {
+  return costs.reduce((sum, cost) => sum + Number(cost.amount || 0), 0);
+}
+
+function sceneCpGained(scene) {
+  const level = sceneCurrentLevel(scene);
+  const perUnit = scene.levels.slice(0, level - 1).reduce((sum, step) => sum + Number(step.cpPerUnit || 0), 0);
+  return perUnit * sceneSimulatorState.teamSize;
+}
+
+function sceneNextCp(scene) {
+  const step = sceneCurrentStep(scene);
+  return step?.max ? 0 : Number(step?.cpPerUnit || 0) * sceneSimulatorState.teamSize;
+}
+
+function sceneNextEfficiency(scene) {
+  const step = sceneCurrentStep(scene);
+  const score = sceneScoreTotal(step?.costs);
+  return score ? sceneNextCp(scene) / score : 0;
+}
+
+function sceneCurrencyClass(itemId) {
+  return ({ "20278": "standard", "20336": "rare", "20338": "ccg", "20339": "aogiri", "20340": "anteiku" })[String(itemId)] || "other";
+}
+
+function sceneCostMarkup(costs = []) {
+  if (!costs.length) return `<span class="scene-cost-pill max">MAX</span>`;
+  return costs.map(cost => `<span class="scene-cost-pill ${sceneCurrencyClass(cost.itemId)}"><i>${escapeHtml(cost.name)}</i><b>${formatNumber(cost.amount)}</b></span>`).join("");
+}
+
+function sceneArtVariant(scene) {
+  return [...scene.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 8;
+}
+
+function saveSceneSimulatorState() {
+  localStorage.setItem("xiii-scene-levels", JSON.stringify(sceneSimulatorState.levels));
+  localStorage.setItem("xiii-scene-team-size", String(sceneSimulatorState.teamSize));
+}
+
+function sceneUsageSummary() {
+  const costs = {};
+  let cp = 0;
+  let enhanced = 0;
+  sceneSimulatorState.data.scenes.forEach(scene => {
+    const level = sceneCurrentLevel(scene);
+    if (level > 1) enhanced += 1;
+    cp += sceneCpGained(scene);
+    scene.levels.slice(0, level - 1).forEach(step => step.costs.forEach(cost => {
+      costs[cost.itemId] = (costs[cost.itemId] || 0) + Number(cost.amount || 0);
+    }));
+  });
+  return { costs, cp, enhanced };
+}
+
+function renderSceneWallet() {
+  const summary = sceneUsageSummary();
+  document.querySelector("#scene-score-used").textContent = `${formatNumber(summary.costs["20278"] || 0)} used`;
+  document.querySelector("#scene-rare-score-used").textContent = `${formatNumber(summary.costs["20336"] || 0)} used`;
+  document.querySelector("#scene-ccg-score-used").textContent = `${formatNumber(summary.costs["20338"] || 0)} used`;
+  document.querySelector("#scene-anteiku-score-used").textContent = `${formatNumber(summary.costs["20340"] || 0)} used`;
+  document.querySelector("#scene-aogiri-score-used").textContent = `${formatNumber(summary.costs["20339"] || 0)} used`;
+  document.querySelector("#scene-total-cp").textContent = `+${formatNumber(summary.cp)} CP`;
+  document.querySelector("#scene-enhanced-count").textContent = `${summary.enhanced} enhanced scene${summary.enhanced === 1 ? "" : "s"}`;
+}
+
+function filteredScenes() {
+  if (!sceneSimulatorState.data) return [];
+  const query = sceneSimulatorState.query.toLowerCase();
+  const scenes = sceneSimulatorState.data.scenes.filter(scene => {
+    const categoryMatch = sceneSimulatorState.category === "all-scenes" || scene.category === sceneSimulatorState.category;
+    const queryMatch = !query || `${scene.id} ${scene.artKey} ${scene.unlock} ${scene.categoryLabel} ${scene.stat}`.toLowerCase().includes(query);
+    return categoryMatch && queryMatch;
+  });
+  const sorters = {
+    "next-efficiency": (a, b) => sceneNextEfficiency(b) - sceneNextEfficiency(a),
+    "next-cp": (a, b) => sceneNextCp(b) - sceneNextCp(a),
+    "max-efficiency": (a, b) => (b.cpPerScorePerUnit - a.cpPerScorePerUnit),
+    "max-cp": (a, b) => b.totalCpPerUnit - a.totalCpPerUnit,
+    id: (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })
+  };
+  return scenes.sort((a, b) => (sorters[sceneSimulatorState.sort] || sorters.id)(a, b) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+}
+
+function renderSceneGrid() {
+  if (!sceneSimulatorState.data) return;
+  const scenes = filteredScenes();
+  document.querySelector("#scene-result-count").textContent = `${scenes.length} scene${scenes.length === 1 ? "" : "s"}`;
+  document.querySelector("#scene-grid").innerHTML = scenes.length ? scenes.map(scene => {
+    const level = sceneCurrentLevel(scene);
+    const step = sceneCurrentStep(scene);
+    const nextCp = sceneNextCp(scene);
+    const efficiency = sceneNextEfficiency(scene);
+    return `<article class="scene-card ${level > 1 ? "enhanced" : ""}" data-scene-id="${escapeHtml(scene.id)}">
+      <button type="button" class="scene-card-button" data-scene-open="${escapeHtml(scene.id)}" aria-label="Open ${escapeHtml(scene.id)} enhancement details">
+        <div class="scene-card-art art-${sceneArtVariant(scene)}"><span>${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em><b>UNLOCKED</b></div>
+        <div class="scene-card-body">
+          <div class="scene-card-title"><span>${escapeHtml(scene.categoryLabel)}</span><strong>${escapeHtml(scene.id)}</strong></div>
+          <div class="scene-stat-line"><b>${escapeHtml(scene.stat)} +${formatNumber(step.value)}</b><span>Lv ${level}/${scene.maxLevel}</span></div>
+          <div class="scene-cp-so-far"><span>CP gained so far</span><strong>+${formatNumber(sceneCpGained(scene))} team CP</strong></div>
+          <div class="scene-next-value ${step.max ? "max" : ""}"><span>${step.max ? "Maximum enhancement" : `Next: +${formatNumber(nextCp)} team CP`}</span><strong>${step.max ? "LR" : `${efficiency.toFixed(2)} CP / Score`}</strong></div>
+          <div class="scene-card-costs">${sceneCostMarkup(step.costs)}</div>
+        </div>
+      </button>
+      <div class="scene-unlock"><span>HOW TO UNLOCK · SIMULATOR UNLOCKED</span><p>${escapeHtml(scene.unlock)}</p></div>
+    </article>`;
+  }).join("") : `<div class="scene-empty">No scenes match this filter.</div>`;
+  renderSceneWallet();
+}
+
+function renderSceneModal(sceneId = sceneSimulatorState.activeId) {
+  const scene = sceneSimulatorState.data?.scenes.find(item => item.id === sceneId);
+  if (!scene) return;
+  sceneSimulatorState.activeId = scene.id;
+  const level = sceneCurrentLevel(scene);
+  const step = sceneCurrentStep(scene);
+  const nextStep = scene.levels[Math.min(level, scene.maxLevel - 1)];
+  const nextCpPerUnit = step.max ? 0 : Number(step.cpPerUnit || 0);
+  const nextTeamCp = nextCpPerUnit * sceneSimulatorState.teamSize;
+  const efficiency = sceneNextEfficiency(scene);
+  const content = document.querySelector("#scene-modal-content");
+  content.innerHTML = `
+    <header class="scene-modal-header">
+      <div class="scene-modal-art art-${sceneArtVariant(scene)}"><span>${escapeHtml(step.rank)}</span><strong>${escapeHtml(scene.id)}</strong><small>${escapeHtml(scene.artKey)}</small></div>
+      <div><p class="eyebrow">${escapeHtml(scene.categoryLabel)} · UNLOCKED</p><h2>${escapeHtml(scene.id)} Enhancement</h2><p>${escapeHtml(scene.unlock)}</p></div>
+    </header>
+    <section class="scene-upgrade-focus ${step.max ? "max" : ""}">
+      <div class="scene-rank-change"><span>${escapeHtml(step.rank)}</span><i>▶</i><strong>${step.max ? "MAX" : escapeHtml(nextStep.rank)}</strong></div>
+      <div class="scene-effective"><span>Effective object</span><strong>${escapeHtml(scene.effectiveObject)}</strong></div>
+      <div class="scene-upgrade-stat"><span>${escapeHtml(scene.stat)}</span><strong>+${formatNumber(step.value)}</strong><i>→</i><b>+${formatNumber(step.max ? step.value : step.nextValue)}</b></div>
+    </section>
+    <section class="scene-upgrade-metrics">
+      <div><span>CP per matching unit</span><strong>+${formatNumber(nextCpPerUnit)}</strong></div>
+      <div><span>Team CP · ${sceneSimulatorState.teamSize} units</span><strong>+${formatNumber(nextTeamCp)}</strong></div>
+      <div><span>CP / total Score</span><strong>${step.max ? "—" : efficiency.toFixed(3)}</strong></div>
+      <div><span>Total CP gained so far</span><strong>+${formatNumber(sceneCpGained(scene))}</strong></div>
+    </section>
+    <section class="scene-required-score"><span>${step.max ? "Enhancement complete" : "Scene Score needed"}</span><div>${sceneCostMarkup(step.costs)}</div></section>
+    <div class="scene-modal-actions">
+      <button type="button" data-scene-reset="${escapeHtml(scene.id)}" ${level === 1 ? "disabled" : ""}>Reset this Scene</button>
+      <button type="button" data-scene-max="${escapeHtml(scene.id)}" ${step.max ? "disabled" : ""}>Enhance to LR</button>
+      <button class="primary" type="button" data-scene-enhance="${escapeHtml(scene.id)}" ${step.max ? "disabled" : ""}>${step.max ? "MAX ENHANCEMENT" : "ENHANCE"}</button>
+    </div>
+    <section class="scene-level-path"><header><strong>Complete enhancement path</strong><span>Exact APK values and costs</span></header>
+      <div class="scene-level-table">${scene.levels.map((pathStep, index) => {
+        const isCurrent = index + 1 === level;
+        return `<div class="scene-level-row ${isCurrent ? "current" : ""} ${index + 1 < level ? "completed" : ""}">
+          <span>${escapeHtml(pathStep.rank)}</span><strong>${escapeHtml(pathStep.stat)} +${formatNumber(pathStep.value)}</strong><div>${pathStep.max ? "MAX" : `+${formatNumber(pathStep.cpPerUnit * sceneSimulatorState.teamSize)} team CP`}</div><em>${sceneCostMarkup(pathStep.costs)}</em>
+        </div>`;
+      }).join("")}</div>
+    </section>`;
+}
+
+function updateSceneLevel(sceneId, targetLevel) {
+  const scene = sceneSimulatorState.data.scenes.find(item => item.id === sceneId);
+  if (!scene) return;
+  sceneSimulatorState.levels[scene.id] = Math.max(1, Math.min(scene.maxLevel, targetLevel));
+  saveSceneSimulatorState();
+  renderSceneGrid();
+  renderSceneModal(scene.id);
+}
+
+async function initializeSceneSimulator() {
+  const grid = document.querySelector("#scene-grid");
+  const modal = document.querySelector("#scene-simulator-modal");
+  const status = document.querySelector("#scene-status");
+  try {
+    sceneSimulatorState.data = await fetch("./scene-simulator-data.json").then(checkResponse).then(response => response.json());
+    try {
+      const savedLevels = JSON.parse(localStorage.getItem("xiii-scene-levels") || "{}");
+      sceneSimulatorState.levels = savedLevels && typeof savedLevels === "object" && !Array.isArray(savedLevels) ? savedLevels : {};
+    } catch { sceneSimulatorState.levels = {}; }
+    sceneSimulatorState.teamSize = Math.max(1, Math.min(5, Number(localStorage.getItem("xiii-scene-team-size")) || 5));
+    document.querySelector("#scene-team-size").value = String(sceneSimulatorState.teamSize);
+    document.querySelector("#scene-category-filters").addEventListener("click", event => {
+      const button = event.target.closest("[data-scene-category]");
+      if (!button) return;
+      sceneSimulatorState.category = button.dataset.sceneCategory;
+      document.querySelectorAll("[data-scene-category]").forEach(item => item.classList.toggle("active", item === button));
+      renderSceneGrid();
+    });
+    document.querySelector("#scene-search").addEventListener("input", event => { sceneSimulatorState.query = event.target.value.trim(); renderSceneGrid(); });
+    document.querySelector("#scene-sort").addEventListener("change", event => { sceneSimulatorState.sort = event.target.value; renderSceneGrid(); });
+    document.querySelector("#scene-team-size").addEventListener("change", event => {
+      sceneSimulatorState.teamSize = Math.max(1, Math.min(5, Number(event.target.value) || 5));
+      saveSceneSimulatorState();
+      renderSceneGrid();
+      if (modal.open) renderSceneModal();
+    });
+    grid.addEventListener("click", event => {
+      const button = event.target.closest("[data-scene-open]");
+      if (!button) return;
+      renderSceneModal(button.dataset.sceneOpen);
+      modal.showModal();
+      modal.scrollTop = 0;
+    });
+    document.querySelector("#scene-modal-content").addEventListener("click", event => {
+      const enhance = event.target.closest("[data-scene-enhance]");
+      const max = event.target.closest("[data-scene-max]");
+      const reset = event.target.closest("[data-scene-reset]");
+      if (enhance) {
+        const scene = sceneSimulatorState.data.scenes.find(item => item.id === enhance.dataset.sceneEnhance);
+        updateSceneLevel(scene.id, sceneCurrentLevel(scene) + 1);
+        status.textContent = `${scene.id} enhanced. CP and Score efficiency recalculated.`;
+      } else if (max) {
+        const scene = sceneSimulatorState.data.scenes.find(item => item.id === max.dataset.sceneMax);
+        updateSceneLevel(scene.id, scene.maxLevel);
+        status.textContent = `${scene.id} enhanced to LR.`;
+      } else if (reset) {
+        updateSceneLevel(reset.dataset.sceneReset, 1);
+        status.textContent = `${reset.dataset.sceneReset} reset to N.`;
+      }
+    });
+    document.querySelector("#scene-reset-all").addEventListener("click", () => {
+      sceneSimulatorState.levels = {};
+      saveSceneSimulatorState();
+      status.textContent = "All Scene enhancements reset to N. Unlock status is unchanged.";
+      renderSceneGrid();
+      if (modal.open) renderSceneModal();
+    });
+    document.querySelector("#scene-modal-close").addEventListener("click", () => modal.close());
+    modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
+    renderSceneGrid();
+  } catch (error) {
+    grid.innerHTML = `<div class="scene-loading error">Could not load Scene data: ${escapeHtml(error.message)}</div>`;
+  }
 }
 
 function simulatorSources() {
@@ -2026,6 +2464,7 @@ function simulatorUseActiveSkill(attacker, allies, enemies, random, log, round, 
     shieldedTarget.shield += simulatorEffectiveMaxHp(shieldedTarget) * Math.min(0.6, spec.shield);
   }
   if (skillLogEntry) Object.assign(skillLogEntry, {
+    damage: total, healing: healedAmount,
     targetIds: targets.map(target => target.id), defeatedIds: defeated.map(target => target.id),
     healedId: healedAmount > 0 ? healedTarget?.id : "", shieldedId: shieldedTarget?.id || "", controlledIds: controlled.map(target => target.id),
     reason: (triggered
@@ -2037,7 +2476,7 @@ function simulatorUseActiveSkill(attacker, allies, enemies, random, log, round, 
   if (profile.pursuit > 0 && simulatorLiving(enemies).length) {
     const target = simulatorTarget(enemies, random);
     const pursuitResult = simulatorDealDamage(attacker, target, profile.pursuit, random, { ignoreDef: spec.ignoreDef });
-    if (log) log.push({ round, side: allies.side, actorId: attacker.id, kind: "follow-up", actionType: "Follow-up Attack", targetIds: [target.id], defeatedIds: pursuitResult.defeated ? [target.id] : [], text: `${attacker.name} follows up for ${formatNumber(pursuitResult.damage)} damage.` });
+    if (log) log.push({ round, side: allies.side, actorId: attacker.id, kind: "follow-up", actionType: "Follow-up Attack", damage: pursuitResult.damage, targetIds: [target.id], defeatedIds: pursuitResult.defeated ? [target.id] : [], text: `${attacker.name} follows up for ${formatNumber(pursuitResult.damage)} damage.` });
   }
   context.offensive = total > 0 && targets.length > 0;
   simulatorRecordActiveSkill(allies, round, attacker, level, context.offensive, options.triggeredBy?.id);
@@ -2244,14 +2683,17 @@ function simulatorInvestmentMultiplier() {
   return battleSimulatorState.maxInvestment ? SIMULATOR_MAX_INVESTMENT_PROFILE.multiplier : 1;
 }
 
-function simulatorCombatPower(id) {
-  return Math.round(maxCombatPower(id) * simulatorInvestmentMultiplier());
+function simulatorCombatPowerAt(id, multiplier = simulatorInvestmentMultiplier()) {
+  return Math.round(maxCombatPower(id) * multiplier);
 }
 
-function simulatorStatSnapshot(id) {
+function simulatorCombatPower(id) {
+  return simulatorCombatPowerAt(id);
+}
+
+function simulatorStatSnapshot(id, multiplier = simulatorInvestmentMultiplier()) {
   const snapshot = state.combatPower[String(id)]?.upgraded;
   if (!snapshot) return null;
-  const multiplier = simulatorInvestmentMultiplier();
   return {
     atk: Number(snapshot.atk) * multiplier,
     def: Number(snapshot.def) * multiplier,
@@ -2351,9 +2793,9 @@ function openSimulatorPicker(side, slot) {
   document.querySelector("#battle-picker-search").focus();
 }
 
-function makeSimulatorCombatant(id, assistantId, slot, includeKits, maxTalents = false) {
+function makeSimulatorCombatant(id, assistantId, slot, includeKits, maxTalents = false, investmentMultiplier = simulatorInvestmentMultiplier()) {
   const unit = simulatorUnit(id);
-  const snapshot = simulatorStatSnapshot(id);
+  const snapshot = simulatorStatSnapshot(id, investmentMultiplier);
   if (!unit || !snapshot) return null;
   const profile = includeKits ? simulatorSkillProfile(unit, maxTalents) : {
     levels: [1.2, 1.7, 2.5], cards: [], passiveRules: [], aoe: false, ignoreDef: false, doubleCrit: false, pursuit: 0, heal: 0, shield: 0,
@@ -2371,12 +2813,14 @@ function makeSimulatorCombatant(id, assistantId, slot, includeKits, maxTalents =
 }
 
 function simulatorBuildTeam(source, side, includeKits) {
-  const members = source.ids.map((id, index) => makeSimulatorCombatant(id, "", index, includeKits, Boolean(source.maxTalents?.[index]))).filter(Boolean);
+  const investmentMultiplier = Number(source.investmentMultiplier) || simulatorInvestmentMultiplier();
+  const members = source.ids.map((id, index) => makeSimulatorCombatant(id, "", index, includeKits, Boolean(source.maxTalents?.[index]), investmentMultiplier)).filter(Boolean);
   members.forEach(member => { member.side = side; });
   const active = members.filter(member => member.slot < 4);
   const bench = members.filter(member => member.slot === 4);
   const all = [...active, ...bench];
-  const team = { side, name: source.name, active, bench, all, cp: simulatorTeamCp(source).total, backupPending: false, backupReadyRound: 0, backupSlot: -1 };
+  const teamCp = source.ids.reduce((sum, id) => sum + simulatorCombatPowerAt(id, investmentMultiplier), 0);
+  const team = { side, name: source.name, active, bench, all, cp: teamCp, backupPending: false, backupReadyRound: 0, backupSlot: -1 };
   if (includeKits) {
     simulatorApplyStaticPassives(team);
     const backupEffectProviders = all.filter(provider => provider.profile.effectiveInBackup);
@@ -2883,6 +3327,297 @@ function initializeBattleSimulator() {
   document.querySelector("#simulator-max-investment").checked = battleSimulatorState.maxInvestment;
   document.querySelector("#simulator-investment-detail").hidden = !battleSimulatorState.maxInvestment;
   renderBattleSimulatorSetup();
+}
+
+function damageInvestmentMultiplier() {
+  return damageSimulatorState.maxInvestment ? SIMULATOR_MAX_INVESTMENT_PROFILE.multiplier : 1;
+}
+
+function damageSourceTeam(side) {
+  return {
+    name: side === "left" ? "Attack Team" : "Target Team",
+    ids: [...damageSimulatorState.teams[side].slots],
+    maxTalents: [...damageSimulatorState.teams[side].maxTalents],
+    assistants: ["", "", "", "", ""],
+    investmentMultiplier: damageInvestmentMultiplier()
+  };
+}
+
+function damageTeamCp(side) {
+  return damageSimulatorState.teams[side].slots.reduce((sum, id) => sum + simulatorCombatPowerAt(id, damageInvestmentMultiplier()), 0);
+}
+
+function damageRosterMarkup(side) {
+  const team = damageSimulatorState.teams[side];
+  const teamName = side === "left" ? "Attack Team" : "Target Team";
+  return team.slots.map((id, index) => {
+    const unit = simulatorUnit(id);
+    if (!unit) return `<div class="simulator-slot"><button class="simulator-unit empty${index === 4 ? " backup-slot" : ""}" type="button" data-damage-side="${side}" data-damage-slot="${index}" aria-label="Choose ${teamName} ${index === 4 ? "Backup Slot" : `On Field slot ${index + 1}`}"><span>${index === 4 ? "BACKUP SLOT" : `ON FIELD ${index + 1}`}</span><b>+</b><strong>${index === 4 ? "Select Backup" : "Select unit"}</strong></button></div>`;
+    const maxTalents = Boolean(team.maxTalents[index]);
+    return `<div class="simulator-slot${maxTalents ? " talents-active" : ""}"><button class="simulator-unit filled" type="button" data-damage-side="${side}" data-damage-slot="${index}" aria-label="Change ${teamName} slot ${index + 1}, ${escapeHtml(unit.name)}">
+      <span>${index === 4 ? "BACKUP SLOT" : `ON FIELD ${index + 1}`}</span>
+      <img src="${escapeHtml(unit.image)}" alt="">
+      <strong>${escapeHtml(simulatorUnitDisplayName(unit))}</strong>
+      <small>${index === 4 ? "Backup effects only · does not deploy" : escapeHtml(unit.rarity)}</small>
+      <i class="simulator-atk-priority">${index === 4 ? "BACKUP PASSIVES" : `CARD PRIORITY #${index + 1}`}</i>
+      <em>${formatNumber(simulatorCombatPowerAt(unit.id, damageInvestmentMultiplier()))}</em>
+    </button><label class="simulator-max-talents"><input type="checkbox" data-damage-talents-side="${side}" data-damage-talents-slot="${index}"${maxTalents ? " checked" : ""}><span>Max Talents</span></label></div>`;
+  }).join("");
+}
+
+function renderDamageSimulatorSetup() {
+  if (!document.querySelector("#damage-simulator-view")) return;
+  document.querySelector("#damage-left-preview").innerHTML = damageRosterMarkup("left");
+  document.querySelector("#damage-right-preview").innerHTML = damageRosterMarkup("right");
+  document.querySelector("#damage-left-cp").textContent = `${formatNumber(damageTeamCp("left"))} CP`;
+  document.querySelector("#damage-right-cp").textContent = `${formatNumber(damageTeamCp("right"))} CP`;
+}
+
+function damagePickerResultsMarkup(side, slotIndex, faction = "all", search = "") {
+  const team = damageSimulatorState.teams[side];
+  const used = new Set(team.slots.filter(Boolean).map(String));
+  const selectedId = String(team.slots[slotIndex] || "");
+  const units = battlePool(faction, search).filter(unit => !used.has(String(unit.id)) || String(unit.id) === selectedId);
+  if (!units.length) return `<p class="picker-empty">${t("noMatches")}</p>`;
+  return units.map(unit => {
+    const id = String(unit.id);
+    return `<button class="picker-unit${id === selectedId ? " selected" : ""}" type="button" data-unit-id="${escapeHtml(id)}">
+      <img src="${escapeHtml(unit.image)}" alt="" loading="lazy">
+      <span><strong>${escapeHtml(simulatorUnitDisplayName(unit))}</strong><small>${escapeHtml(unit.faction)} · ${escapeHtml(unit.rarity)}</small></span>
+      <b>${formatNumber(simulatorCombatPowerAt(id, damageInvestmentMultiplier()))} CP</b>
+    </button>`;
+  }).join("");
+}
+
+function openDamagePicker(side, slot) {
+  activeBattlePicker = { context: "damage", side, slot, role: "main" };
+  const teamName = side === "left" ? "Attack Team" : "Target Team";
+  document.querySelector("#battle-picker-title").textContent = `${teamName} · ${slot === 4 ? "Backup Slot" : `On Field ${slot + 1}`}`;
+  document.querySelector(".battle-picker-heading .eyebrow").textContent = "First-turn damage unit pool";
+  document.querySelector("#battle-picker-search").value = "";
+  document.querySelector("#battle-picker-faction").value = "all";
+  document.querySelector("#battle-picker-clear").hidden = !damageSimulatorState.teams[side].slots[slot];
+  refreshBattlePicker();
+  battlePickerModal.showModal();
+  document.querySelector("#battle-picker-search").focus();
+}
+
+function simulatorDamageTurn(leftSource, rightSource, seed, includeKits, captureLog = false) {
+  const random = simulatorRandom(seed);
+  const left = simulatorBuildTeam(leftSource, "A", includeKits);
+  const right = simulatorBuildTeam(rightSource, "B", includeKits);
+  const log = captureLog ? [] : null;
+  right.all.forEach(member => {
+    member.def *= damageSimulatorState.targetDef;
+    member.baseDef = member.def;
+  });
+  if (includeKits) {
+    simulatorOpeningPassiveLog(left, log);
+    simulatorOpeningPassiveLog(right, log);
+    simulatorFirePassives("battle-start", left, right, { sourceIsCard: false, triggerDepth: 0 }, random, log, 0);
+    simulatorFirePassives("battle-start", right, left, { sourceIsCard: false, triggerDepth: 0 }, random, log, 0);
+  }
+  right.active.forEach(member => {
+    member.hp = Math.max(1, simulatorEffectiveMaxHp(member) * damageSimulatorState.targetHp);
+  });
+  const targetStartHp = right.active.reduce((sum, member) => sum + member.hp, 0);
+  if (includeKits) simulatorFirePassives("turn-start", left, right, { sourceIsCard: false, triggerDepth: 0 }, random, log, 1);
+  const actors = [...simulatorLiving(left)]
+    .sort((a, b) => simulatorEffectiveAtk(b) - simulatorEffectiveAtk(a) || random() - 0.5)
+    .slice(0, 3);
+  for (const actor of actors) {
+    if (!simulatorLiving(right).length) break;
+    simulatorAct(actor, left, right, random, log, 1);
+  }
+  if (includeKits) simulatorFirePassives("turn-end", left, right, { sourceIsCard: false, triggerDepth: 0 }, random, log, 1);
+  const targetRemainingHp = right.active.reduce((sum, member) => sum + Math.max(0, member.hp), 0);
+  const targetEndMaxHp = right.active.reduce((sum, member) => sum + simulatorEffectiveMaxHp(member), 0);
+  const unitStats = team => team.all.map(member => ({
+    id: member.id, slot: member.slot, name: member.name, image: member.unit.image,
+    damage: member.damage, healing: member.healing, damageTaken: member.damageTaken,
+    survived: member.alive, hp: member.hp, maxHp: member.maxHp, kills: member.kills
+  }));
+  return {
+    totalDamage: left.all.reduce((sum, member) => sum + member.damage, 0),
+    kills: right.active.filter(member => !member.alive).length,
+    wipe: right.active.length > 0 && right.active.every(member => !member.alive),
+    targetStartHp, targetRemainingHp, targetEndMaxHp,
+    leftUnits: unitStats(left), rightUnits: unitStats(right),
+    log: log || []
+  };
+}
+
+function damagePercentile(sorted, percentile) {
+  if (!sorted.length) return 0;
+  const index = Math.max(0, Math.min(sorted.length - 1, Math.round((sorted.length - 1) * percentile)));
+  return sorted[index];
+}
+
+function damageCommandChains(log) {
+  const chains = [];
+  let current = null;
+  log.filter(entry => entry.side === "A" && entry.round === 1).forEach(entry => {
+    if (entry.cardAction) {
+      current = { actorId: entry.actorId, level: Number(entry.level) || 0, damage: 0, actions: [] };
+      chains.push(current);
+    }
+    if (!current) return;
+    if (["attack", "triggered", "follow-up", "control"].includes(entry.kind)) current.actions.push(entry);
+    current.damage += Number(entry.damage) || 0;
+  });
+  return chains.slice(0, 3);
+}
+
+function damageVerdict(result) {
+  if (result.wipeChance >= 75) return { label: "WIPE-READY OPENER", tone: "excellent", text: "This opening has a strong chance to remove the entire enemy field before retaliation." };
+  if (result.wipeChance >= 35 || result.averageKills >= 3) return { label: "HIGH KILL PRESSURE", tone: "strong", text: "The opener usually removes most of the enemy field, but surviving threats remain possible." };
+  if (result.averageKills >= 1.5) return { label: "PARTIAL BREAKTHROUGH", tone: "medium", text: "The opener creates an advantage but is not yet a reliable first-turn wipe." };
+  return { label: "LOW WIPE PRESSURE", tone: "weak", text: "This setup is unlikely to decide the fight during the opening turn." };
+}
+
+function renderDamageCommandCards(sample) {
+  const chains = damageCommandChains(sample.log);
+  return Array.from({ length: 3 }, (_, index) => {
+    const chain = chains[index];
+    if (!chain) return `<article class="damage-command-card empty"><span>CARD ${index + 1}</span><strong>Not played</strong></article>`;
+    const unit = simulatorUnit(chain.actorId);
+    const actionTags = chain.actions.slice(0, 5).map(action => `<em class="simulator-action-tag action-${escapeHtml(action.kind)}">${escapeHtml(action.actionType || action.kind)}</em>`).join("");
+    return `<article class="damage-command-card">
+      <span>CARD ${index + 1} · Lv.${chain.level || "-"}</span>
+      <div><img src="${escapeHtml(unit?.image || "")}" alt=""><section><strong>${escapeHtml(simulatorUnitDisplayName(unit))}</strong><b>${formatNumber(Math.round(chain.damage))} chain damage</b></section></div>
+      <footer>${actionTags || "<small>No offensive action</small>"}</footer>
+    </article>`;
+  }).join("");
+}
+
+function renderDamageUnitContributions(units, totalDamage) {
+  return units.slice(0, 5).map(unit => {
+    const share = totalDamage > 0 ? unit.damage / totalDamage * 100 : 0;
+    return `<article class="damage-unit-row"><img src="${escapeHtml(unit.image)}" alt=""><span><strong>${escapeHtml(unit.name)}</strong><small>${unit.slot === 4 ? "BACKUP" : `SLOT ${unit.slot + 1}`} · ${share.toFixed(1)}% of team damage</small></span><div><b>${formatNumber(Math.round(unit.damage))}</b><i><em style="width:${Math.min(100, share)}%"></em></i></div></article>`;
+  }).join("");
+}
+
+function renderDamageResults() {
+  const result = damageSimulatorState.result;
+  if (!result) return;
+  const verdict = damageVerdict(result);
+  const killBars = [1, 2, 3, 4].map(kills => {
+    const chance = result.killChances[kills] || 0;
+    return `<div><span>Defeat ${kills}${kills === 4 ? " · FIELD WIPE" : "+ enemies"}</span><strong>${chance.toFixed(1)}%</strong><i><em style="width:${chance}%"></em></i></div>`;
+  }).join("");
+  document.querySelector("#damage-results").innerHTML = `
+    <section class="damage-result-board tone-${verdict.tone}">
+      <header><div><span>FIRST-TURN DAMAGE RESULT</span><h3>${verdict.label}</h3><p>${escapeHtml(verdict.text)}</p></div><strong>${result.wipeChance.toFixed(1)}%<small>FIELD WIPE</small></strong></header>
+      <div class="damage-metric-grid">
+        <div><span>Average total damage</span><strong>${formatNumber(Math.round(result.averageDamage))}</strong><small>${result.averageDamagePercent.toFixed(1)}% of starting HP · includes shield absorption</small></div>
+        <div><span>Median damage</span><strong>${formatNumber(Math.round(result.p50))}</strong><small>P10 ${formatNumber(Math.round(result.p10))} · P90 ${formatNumber(Math.round(result.p90))}</small></div>
+        <div><span>Average kills</span><strong>${result.averageKills.toFixed(2)} / 4</strong><small>Enemy Backup does not deploy</small></div>
+        <div><span>Enemy HP remaining</span><strong>${formatNumber(Math.round(result.averageRemainingHp))}</strong><small>${result.averageRemainingPercent.toFixed(1)}% of final Max HP</small></div>
+      </div>
+      <div class="damage-analysis-grid">
+        <section class="damage-kill-panel"><header><span>KILL PROBABILITY</span><strong>${damageSimulatorState.runs.toLocaleString()} runs</strong></header>${killBars}</section>
+        <section class="damage-scenario-panel"><header>SCENARIO</header><p><span>Opening cards</span><strong>Exactly 3</strong></p><p><span>Target starting HP</span><strong>${Math.round(damageSimulatorState.targetHp * 100)}%</strong></p><p><span>Target DEF</span><strong>${Math.round(damageSimulatorState.targetDef * 100)}%</strong></p><p><span>Enemy actions</span><strong>None</strong></p><p><span>Investment</span><strong>${damageSimulatorState.maxInvestment ? "Max proxy" : "Stored S00"}</strong></p></section>
+      </div>
+      <section class="damage-command-section"><header><span>SAMPLE THREE-CARD COMMAND CHAIN</span><strong>Seed ${damageSimulatorState.seed}</strong></header><div class="damage-command-grid">${renderDamageCommandCards(result.sample)}</div></section>
+      <section class="damage-contribution-panel"><header><span>AVERAGE DAMAGE CONTRIBUTION</span><strong>Attack Team</strong></header>${renderDamageUnitContributions(result.leftUnits, result.averageDamage)}</section>
+      <details class="simulator-sample-log"><summary>View first-turn action log, triggers, targets and Auto AI reasons</summary><div>${result.sample.log.slice(0, 160).map(simulatorLogEntryMarkup).join("")}</div></details>
+    </section>`;
+}
+
+function executeDamageSimulator() {
+  const leftSource = damageSourceTeam("left");
+  const rightSource = damageSourceTeam("right");
+  const damages = [];
+  const killCounts = [0, 0, 0, 0, 0];
+  const leftUnits = leftSource.ids.map((id, slot) => ({ id: String(id), slot, name: simulatorUnitDisplayName(simulatorUnit(id)), image: simulatorUnit(id)?.image || "", damage: 0, healing: 0, kills: 0 }));
+  const rightUnits = rightSource.ids.map((id, slot) => ({ id: String(id), slot, name: simulatorUnitDisplayName(simulatorUnit(id)), image: simulatorUnit(id)?.image || "", damageTaken: 0, hp: 0, maxHp: 0 }));
+  let sample = null;
+  let totalKills = 0;
+  let totalRemainingHp = 0;
+  let totalStartHp = 0;
+  let totalEndMaxHp = 0;
+  for (let index = 0; index < damageSimulatorState.runs; index++) {
+    const run = simulatorDamageTurn(leftSource, rightSource, damageSimulatorState.seed + index * 7919, damageSimulatorState.includeKits, index === 0);
+    if (!sample) sample = run;
+    damages.push(run.totalDamage);
+    killCounts[Math.max(0, Math.min(4, run.kills))]++;
+    totalKills += run.kills;
+    totalRemainingHp += run.targetRemainingHp;
+    totalStartHp += run.targetStartHp;
+    totalEndMaxHp += run.targetEndMaxHp;
+    run.leftUnits.forEach((unit, unitIndex) => {
+      leftUnits[unitIndex].damage += unit.damage;
+      leftUnits[unitIndex].healing += unit.healing;
+      leftUnits[unitIndex].kills += unit.kills;
+    });
+    run.rightUnits.forEach((unit, unitIndex) => {
+      rightUnits[unitIndex].damageTaken += unit.damageTaken;
+      rightUnits[unitIndex].hp += unit.hp;
+      rightUnits[unitIndex].maxHp += unit.maxHp;
+    });
+  }
+  const sorted = [...damages].sort((a, b) => a - b);
+  const averageDamage = damages.reduce((sum, value) => sum + value, 0) / damageSimulatorState.runs;
+  const averageStartHp = totalStartHp / damageSimulatorState.runs;
+  const averageRemainingHp = totalRemainingHp / damageSimulatorState.runs;
+  const averageEndMaxHp = totalEndMaxHp / damageSimulatorState.runs;
+  const killChances = {};
+  [1, 2, 3, 4].forEach(threshold => {
+    killChances[threshold] = killCounts.slice(threshold).reduce((sum, value) => sum + value, 0) / damageSimulatorState.runs * 100;
+  });
+  leftUnits.forEach(unit => { unit.damage /= damageSimulatorState.runs; unit.healing /= damageSimulatorState.runs; unit.kills /= damageSimulatorState.runs; });
+  rightUnits.forEach(unit => { unit.damageTaken /= damageSimulatorState.runs; unit.hp /= damageSimulatorState.runs; unit.maxHp /= damageSimulatorState.runs; });
+  damageSimulatorState.result = {
+    sample, leftSource, rightSource, leftUnits, rightUnits, killChances,
+    averageDamage, p10: damagePercentile(sorted, 0.1), p50: damagePercentile(sorted, 0.5), p90: damagePercentile(sorted, 0.9),
+    averageKills: totalKills / damageSimulatorState.runs,
+    wipeChance: killChances[4], averageStartHp, averageRemainingHp, averageEndMaxHp,
+    averageDamagePercent: averageStartHp > 0 ? averageDamage / averageStartHp * 100 : 0,
+    averageRemainingPercent: averageEndMaxHp > 0 ? averageRemainingHp / averageEndMaxHp * 100 : 0
+  };
+  renderDamageResults();
+  const button = document.querySelector("#damage-run");
+  button.disabled = false;
+  button.textContent = "Calculate Damage";
+  document.querySelector("#damage-results").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function runDamageSimulator() {
+  const left = damageSimulatorState.teams.left.slots;
+  const right = damageSimulatorState.teams.right.slots;
+  const missingLeft = left.filter(Boolean).length < 5;
+  const missingRight = right.filter(Boolean).length < 5;
+  if (missingLeft || missingRight) {
+    document.querySelector("#damage-results").innerHTML = `<div class="simulator-empty warning"><strong>Complete both five-unit line-ups</strong><p>Four On Field units and one Backup are required on each side. The Backup contributes eligible passive effects but does not deploy during this turn.</p></div>`;
+    return;
+  }
+  const button = document.querySelector("#damage-run");
+  button.disabled = true;
+  button.textContent = "Calculating...";
+  document.querySelector("#damage-results").innerHTML = `<div class="damage-calculating"><strong>CALCULATING OPENING TURN</strong><span>Running ${damageSimulatorState.runs.toLocaleString()} three-card sequences...</span><i></i></div>`;
+  document.querySelector("#damage-results").scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(executeDamageSimulator, 120);
+}
+
+function populateDamageSimulatorTeams() {
+  damageSimulatorState.teams.left.slots.splice(0, 5, ...BATTLE_SIMULATOR_TEST_PRESET.left);
+  damageSimulatorState.teams.right.slots.splice(0, 5, ...BATTLE_SIMULATOR_TEST_PRESET.right);
+  damageSimulatorState.teams.left.maxTalents.fill(false);
+  damageSimulatorState.teams.right.maxTalents.fill(false);
+  damageSimulatorState.result = null;
+  renderDamageSimulatorSetup();
+  document.querySelector("#damage-results").innerHTML = `<div class="simulator-empty updated"><strong>Damage test teams populated</strong><p>The opening-turn preset is ready. Adjust target HP or DEF, then calculate damage.</p></div>`;
+}
+
+function initializeDamageSimulator() {
+  document.querySelector("#damage-runs").value = String(damageSimulatorState.runs);
+  document.querySelector("#damage-seed").value = String(damageSimulatorState.seed);
+  document.querySelector("#damage-target-hp").value = String(damageSimulatorState.targetHp);
+  document.querySelector("#damage-target-def").value = String(damageSimulatorState.targetDef);
+  document.querySelector("#damage-kits").checked = damageSimulatorState.includeKits;
+  document.querySelector("#damage-max-investment").checked = damageSimulatorState.maxInvestment;
+  document.querySelector("#damage-investment-detail").hidden = !damageSimulatorState.maxInvestment;
+  renderDamageSimulatorSetup();
 }
 
 /* Legacy single-banner simulator retained temporarily for comparison.
@@ -3889,6 +4624,62 @@ document.querySelector("#battle-simulator-view").addEventListener("click", event
     renderBattleSimulatorSetup();
   }
 });
+document.querySelector("#damage-runs").addEventListener("change", event => {
+  damageSimulatorState.runs = Math.max(100, Math.min(1000, Number(event.target.value) || 500));
+});
+document.querySelector("#damage-seed").addEventListener("change", event => {
+  damageSimulatorState.seed = Math.floor(Number(event.target.value) || 5081);
+  event.target.value = String(damageSimulatorState.seed);
+});
+document.querySelector("#damage-target-hp").addEventListener("change", event => {
+  damageSimulatorState.targetHp = Math.max(0.5, Math.min(1, Number(event.target.value) || 1));
+  damageSimulatorState.result = null;
+});
+document.querySelector("#damage-target-def").addEventListener("change", event => {
+  damageSimulatorState.targetDef = Math.max(1, Math.min(1.5, Number(event.target.value) || 1));
+  damageSimulatorState.result = null;
+});
+document.querySelector("#damage-kits").addEventListener("change", event => {
+  damageSimulatorState.includeKits = event.target.checked;
+  damageSimulatorState.result = null;
+});
+document.querySelector("#damage-max-investment").addEventListener("change", event => {
+  damageSimulatorState.maxInvestment = event.target.checked;
+  damageSimulatorState.result = null;
+  document.querySelector("#damage-investment-detail").hidden = !damageSimulatorState.maxInvestment;
+  document.querySelector("#damage-results").innerHTML = damageSimulatorState.maxInvestment
+    ? `<div class="simulator-empty updated"><strong>Max investment scenario enabled</strong><p>Both teams receive the same 3.00x core-stat proxy. Unit-specific Max Talents remain controlled per slot.</p></div>`
+    : `<div class="simulator-empty updated"><strong>Stored S00 stats restored</strong><p>The damage test is using the direct S00 stat snapshots.</p></div>`;
+  renderDamageSimulatorSetup();
+});
+document.querySelector("#damage-run").addEventListener("click", runDamageSimulator);
+document.querySelector("#damage-populate").addEventListener("click", populateDamageSimulatorTeams);
+document.querySelector("#damage-simulator-view").addEventListener("change", event => {
+  const input = event.target.closest("[data-damage-talents-side][data-damage-talents-slot]");
+  if (!input) return;
+  const side = input.dataset.damageTalentsSide;
+  const slot = Number(input.dataset.damageTalentsSlot);
+  damageSimulatorState.teams[side].maxTalents[slot] = input.checked;
+  damageSimulatorState.result = null;
+  document.querySelector("#damage-results").innerHTML = `<div class="simulator-empty updated"><strong>Max Talents ${input.checked ? "enabled" : "disabled"}</strong><p>${input.checked ? "All three Skill Up tiers will be applied to this unit." : "This unit will use its base S00 skill effects."}</p></div>`;
+  renderDamageSimulatorSetup();
+});
+document.querySelector("#damage-simulator-view").addEventListener("click", event => {
+  const slot = event.target.closest("[data-damage-side][data-damage-slot]");
+  if (slot) {
+    openDamagePicker(slot.dataset.damageSide, Number(slot.dataset.damageSlot));
+    return;
+  }
+  const clear = event.target.closest("[data-damage-clear]");
+  if (clear) {
+    const side = clear.dataset.damageClear;
+    damageSimulatorState.teams[side].slots.fill("");
+    damageSimulatorState.teams[side].maxTalents.fill(false);
+    damageSimulatorState.result = null;
+    document.querySelector("#damage-results").innerHTML = `<div class="simulator-empty"><strong>${side === "left" ? "Attack" : "Target"} team cleared</strong><p>Select four On Field units and one Backup.</p></div>`;
+    renderDamageSimulatorSetup();
+  }
+});
 document.querySelector("#battle-simulator-view").addEventListener("dragstart", event => {
   const slot = event.target.closest(".simulator-unit.filled[data-simulator-side][data-simulator-slot]");
   if (!slot) return;
@@ -4101,6 +4892,11 @@ battlePickerResults.addEventListener("click", event => {
     battleSimulatorState.teams[activeBattlePicker.side].maxTalents[activeBattlePicker.slot] = false;
     battleSimulatorState.result = null;
     renderBattleSimulatorSetup();
+  } else if (activeBattlePicker.context === "damage") {
+    damageSimulatorState.teams[activeBattlePicker.side].slots[activeBattlePicker.slot] = button.dataset.unitId;
+    damageSimulatorState.teams[activeBattlePicker.side].maxTalents[activeBattlePicker.slot] = false;
+    damageSimulatorState.result = null;
+    renderDamageSimulatorSetup();
   } else {
     const target = activeBattlePicker.role === "assistant" ? state.battle[activeBattlePicker.side].assistants : state.battle[activeBattlePicker.side].slots;
     target[activeBattlePicker.slot] = button.dataset.unitId;
@@ -4121,6 +4917,11 @@ document.querySelector("#battle-picker-clear").addEventListener("click", () => {
     battleSimulatorState.teams[activeBattlePicker.side].maxTalents[activeBattlePicker.slot] = false;
     battleSimulatorState.result = null;
     renderBattleSimulatorSetup();
+  } else if (activeBattlePicker.context === "damage") {
+    damageSimulatorState.teams[activeBattlePicker.side].slots[activeBattlePicker.slot] = "";
+    damageSimulatorState.teams[activeBattlePicker.side].maxTalents[activeBattlePicker.slot] = false;
+    damageSimulatorState.result = null;
+    renderDamageSimulatorSetup();
   } else {
     const target = activeBattlePicker.role === "assistant" ? state.battle[activeBattlePicker.side].assistants : state.battle[activeBattlePicker.side].slots;
     target[activeBattlePicker.slot] = "";
@@ -4142,4 +4943,6 @@ modal.addEventListener("click", event => {
 
 applyLanguage();
 initializePotentialWheel();
+initializeForceTalentSimulator();
+initializeSceneSimulator();
 loadCatalog();
