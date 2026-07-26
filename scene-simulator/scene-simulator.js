@@ -284,7 +284,7 @@ function renderSceneGrid() {
       <button type="button" class="scene-card-button" data-scene-open="${escapeHtml(scene.id)}" aria-label="Open ${escapeHtml(scene.id)} enhancement details">
         <div class="scene-card-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene)}<span>${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em><b>UNLOCKED</b></div>
         <div class="scene-card-body">
-          <div class="scene-card-title"><span>${escapeHtml(scene.categoryLabel)}</span><strong>${escapeHtml(scene.id)}</strong></div>
+          <div class="scene-card-title"><span class="scene-faction-badge scene-faction-${escapeHtml(scene.category)}">${escapeHtml(scene.categoryLabel)}</span><strong>${escapeHtml(scene.id)}</strong></div>
           <div class="scene-stat-line"><b>${escapeHtml(scene.stat)} +${formatNumber(step.value)}</b><span>Lv ${level}/${scene.maxLevel}</span></div>
           <div class="scene-cp-so-far"><span>CP gained so far</span><strong>+${formatNumber(sceneCpGained(scene))} team CP</strong></div>
           <div class="scene-next-value ${step.max ? "max" : ""}"><span>${step.max ? "Maximum enhancement" : `Next: +${formatNumber(nextCp)} team CP`}</span><strong>${step.max ? "LR" : `${efficiency.toFixed(2)} CP / Score`}</strong></div>

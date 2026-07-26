@@ -1851,7 +1851,13 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-card-art > b { position: absolute; top: 8px; right: 8px; z-index: 2; padding: 3px 5px; color: #09140f; background: #6de0a9; font-size: 7px; letter-spacing: .08em; }
 .scene-card-body { padding: 9px 10px 10px; }
 .scene-card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.scene-card-title > span { color: #aaaeb6; font-size: 9px; }
+.scene-faction-badge { display: inline-flex; align-items: center; gap: 5px; min-height: 20px; padding: 2px 7px; border: 1px solid currentColor; border-radius: 2px; font-size: 8px; font-weight: 800; letter-spacing: .04em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.scene-faction-badge::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px currentColor; content: ""; }
+.scene-faction-all { color: #f4cf7b; background: #2b210f; }
+.scene-faction-ccg { color: #91d2ff; background: #10283a; }
+.scene-faction-anteiku { color: #81e3aa; background: #102b1c; }
+.scene-faction-aogiri { color: #ff98a8; background: #32131a; }
+.scene-faction-no-org { color: #d1b5ff; background: #251832; }
 .scene-card-title > strong { color: #e7c06f; font-size: 10px; }
 .scene-stat-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .scene-stat-line b { color: #78eca9; font-size: 13px; }
