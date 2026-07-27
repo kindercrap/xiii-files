@@ -3,6 +3,7 @@ const SCENE_TAB_LABELS = { all: "All Characters", re: ":RE", anteiku: "Anteiku",
 const SCENE_TAB_SET = new Set(SCENE_TAB_ORDER);
 const SCENE_RANK_ORDER = ["N", "N+", "R", "R+", "SR", "SR+", "SSR", "SSR+", "UR", "UR+", "LR"];
 const SCENE_TOUR_STORAGE_KEY = "xiii-scene-tour-seen-v1";
+const SCENE_LOCK_STORAGE_KEY = "xiii-scene-locked-v1";
 
 const sceneTourSteps = [
   {
@@ -32,7 +33,7 @@ const sceneTourSteps = [
     target: ".scene-grid .scene-card",
     eyebrow: "Enhance a Scene",
     title: "Open any Scene box node",
-    description: "Each card shows its current stat, CP gained, next-upgrade value, and required Score. Top 1–5 badges identify the best next CP per Score in your active view."
+    description: "Each card shows its current stat, CP gained, next-upgrade value, and required Score. Top 1–5 badges identify the best next CP per Score in your active view. Use the top-right switch to keep locked nodes together at the bottom."
   }
 ];
 
@@ -41,6 +42,7 @@ const sceneTourState = { index: 0, restoreFocus: null, layoutTimer: 0 };
 const sceneSimulatorState = {
   data: null,
   levels: {},
+  lockedIds: new Set(),
   selectedTab: "all",
   enabledTabs: new Set(SCENE_TAB_ORDER),
   showAllEnabled: false,
@@ -74,6 +76,11 @@ function sceneCurrentStep(scene) {
   return scene.levels[sceneCurrentLevel(scene) - 1];
 }
 
+function sceneIsLocked(sceneOrId) {
+  const sceneId = typeof sceneOrId === "string" ? sceneOrId : sceneOrId?.id;
+  return sceneSimulatorState.lockedIds.has(sceneId);
+}
+
 function sceneScoreTotal(costs = []) {
   return costs.reduce((sum, cost) => sum + Number(cost.amount || 0), 0);
 }
@@ -97,7 +104,7 @@ function sceneNextEfficiency(scene) {
 
 function sceneRecommendationRanks() {
   const candidates = sceneSimulatorState.data.scenes.filter(scene => {
-    if (!SCENE_TAB_SET.has(scene.category) || sceneNextEfficiency(scene) <= 0) return false;
+    if (!SCENE_TAB_SET.has(scene.category) || sceneIsLocked(scene) || sceneNextEfficiency(scene) <= 0) return false;
     return sceneSimulatorState.showAllEnabled
       ? sceneSimulatorState.enabledTabs.has(scene.category)
       : scene.category === sceneSimulatorState.selectedTab && sceneSimulatorState.enabledTabs.has(scene.category);
@@ -133,6 +140,7 @@ function saveSceneSimulatorState() {
   localStorage.setItem("xiii-scene-selected-tab-v2", sceneSimulatorState.selectedTab);
   localStorage.setItem("xiii-scene-enabled-tabs-v2", JSON.stringify([...sceneSimulatorState.enabledTabs]));
   localStorage.setItem("xiii-scene-show-all-tabs-v2", String(sceneSimulatorState.showAllEnabled));
+  localStorage.setItem(SCENE_LOCK_STORAGE_KEY, JSON.stringify([...sceneSimulatorState.lockedIds]));
 }
 
 function sceneUsageSummary() {
@@ -300,20 +308,32 @@ function filteredScenes() {
     "max-cp": (a, b) => b.totalCpPerUnit - a.totalCpPerUnit,
     id: (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })
   };
-  return scenes.sort((a, b) => (sorters[sceneSimulatorState.sort] || sorters.id)(a, b) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+  return scenes.sort((a, b) => {
+    const lockedOrder = Number(sceneIsLocked(a)) - Number(sceneIsLocked(b));
+    if (lockedOrder) return lockedOrder;
+    return (sorters[sceneSimulatorState.sort] || sorters.id)(a, b)
+      || a.id.localeCompare(b.id, undefined, { numeric: true });
+  });
 }
 
 function renderSceneGrid() {
   const scenes = filteredScenes();
   const recommendations = sceneRecommendationRanks();
-  document.querySelector("#scene-result-count").textContent = `${scenes.length} scene${scenes.length === 1 ? "" : "s"}`;
+  const lockedCount = scenes.filter(sceneIsLocked).length;
+  const firstLockedIndex = scenes.findIndex(sceneIsLocked);
+  document.querySelector("#scene-result-count").textContent = `${scenes.length} scene${scenes.length === 1 ? "" : "s"}${lockedCount ? ` | ${lockedCount} locked at bottom` : ""}`;
   document.querySelector("#scene-grid").innerHTML = scenes.length ? scenes.map(scene => {
     const level = sceneCurrentLevel(scene);
     const step = sceneCurrentStep(scene);
     const nextCp = sceneNextCp(scene);
     const efficiency = sceneNextEfficiency(scene);
     const recommendationRank = recommendations.get(scene.id);
-    return `<article class="scene-card ${level > 1 ? "enhanced" : ""}" data-scene-id="${escapeHtml(scene.id)}">
+    const locked = sceneIsLocked(scene);
+    const divider = scenes.indexOf(scene) === firstLockedIndex
+      ? `<div class="scene-locked-divider"><strong>Locked Scenes</strong><span>Kept at the bottom and excluded from recommendations</span></div>`
+      : "";
+    return `${divider}<article class="scene-card ${level > 1 ? "enhanced" : ""} ${locked ? "locked" : ""}" data-scene-id="${escapeHtml(scene.id)}">
+      <button type="button" class="scene-lock-toggle" role="switch" data-scene-lock-toggle="${escapeHtml(scene.id)}" aria-checked="${locked}" aria-label="${locked ? "Unlock" : "Lock"} ${escapeHtml(scene.id)}" title="${locked ? "Unlock this Scene" : "Lock this Scene"}"><span>LOCK</span><i aria-hidden="true"></i></button>
       <button type="button" class="scene-card-button" data-scene-open="${escapeHtml(scene.id)}" aria-label="Open ${escapeHtml(scene.id)} enhancement details">
         <div class="scene-card-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene)}<span class="scene-rank-badge rank-${sceneRankClass(step.rank)}">${escapeHtml(step.rank)}</span><em>${escapeHtml(scene.artKey)}</em>${recommendationRank ? `<mark class="scene-value-rank value-rank-${recommendationRank}" title="Top ${recommendationRank} next enhancement by Team CP gained per Score in the active view">#${recommendationRank} RECOMMENDED</mark>` : ""}</div>
         <div class="scene-card-body">
@@ -324,7 +344,7 @@ function renderSceneGrid() {
           <div class="scene-card-costs">${sceneCostMarkup(step.costs)}</div>
         </div>
       </button>
-      <div class="scene-unlock"><span>HOW TO UNLOCK · SIMULATOR UNLOCKED</span><p>${escapeHtml(scene.unlock)}</p></div>
+      <div class="scene-unlock"><span>HOW TO UNLOCK · ${locked ? "PLANNER LOCKED" : "SIMULATOR UNLOCKED"}</span><p>${escapeHtml(scene.unlock)}</p></div>
     </article>`;
   }).join("") : '<div class="scene-empty">No scenes match this filter.</div>';
   renderSceneWallet();
@@ -340,10 +360,11 @@ function renderSceneModal(sceneId = sceneSimulatorState.activeId) {
   const nextCpPerUnit = step.max ? 0 : Number(step.cpPerUnit || 0);
   const nextTeamCp = nextCpPerUnit * sceneSimulatorState.teamSize;
   const efficiency = sceneNextEfficiency(scene);
+  const locked = sceneIsLocked(scene);
   document.querySelector("#scene-modal-content").innerHTML = `
     <header class="scene-modal-header">
       <div class="scene-modal-art art-${sceneArtVariant(scene)}">${sceneArtworkMarkup(scene, "eager")}<span class="scene-rank-badge rank-${sceneRankClass(step.rank)}">${escapeHtml(step.rank)}</span><strong>${escapeHtml(scene.id)}</strong><small>${escapeHtml(scene.artKey)}</small></div>
-      <div><p class="eyebrow">${escapeHtml(scene.categoryLabel)} · UNLOCKED</p><h2>${escapeHtml(scene.id)} Enhancement</h2><p>${escapeHtml(scene.unlock)}</p></div>
+      <div><p class="eyebrow">${escapeHtml(scene.categoryLabel)} · ${locked ? "PLANNER LOCKED" : "AVAILABLE"}</p><h2>${escapeHtml(scene.id)} Enhancement</h2><p>${escapeHtml(scene.unlock)}</p></div>
     </header>
     <section class="scene-upgrade-focus ${step.max ? "max" : ""}">
       <div class="scene-rank-change"><span>${escapeHtml(step.rank)}</span><i>▶</i><strong>${step.max ? "MAX" : escapeHtml(nextStep.rank)}</strong></div>
@@ -382,6 +403,16 @@ function updateSceneLevel(sceneId, targetLevel) {
   renderSceneModal(scene.id);
 }
 
+function toggleSceneLock(sceneId) {
+  const scene = sceneSimulatorState.data.scenes.find(item => item.id === sceneId);
+  if (!scene) return false;
+  if (sceneIsLocked(scene)) sceneSimulatorState.lockedIds.delete(scene.id);
+  else sceneSimulatorState.lockedIds.add(scene.id);
+  saveSceneSimulatorState();
+  renderSceneGrid();
+  return sceneIsLocked(scene);
+}
+
 async function initializeSceneSimulator() {
   const grid = document.querySelector("#scene-grid");
   const modal = document.querySelector("#scene-simulator-modal");
@@ -393,6 +424,15 @@ async function initializeSceneSimulator() {
       sceneSimulatorState.levels = savedLevels && typeof savedLevels === "object" && !Array.isArray(savedLevels) ? savedLevels : {};
     } catch {
       sceneSimulatorState.levels = {};
+    }
+    try {
+      const savedLockedIds = JSON.parse(localStorage.getItem(SCENE_LOCK_STORAGE_KEY) || "[]");
+      const validSceneIds = new Set(sceneSimulatorState.data.scenes.map(scene => scene.id));
+      sceneSimulatorState.lockedIds = new Set(Array.isArray(savedLockedIds)
+        ? savedLockedIds.filter(sceneId => validSceneIds.has(sceneId))
+        : []);
+    } catch {
+      sceneSimulatorState.lockedIds = new Set();
     }
     sceneSimulatorState.teamSize = Math.max(1, Math.min(5, Number(localStorage.getItem("xiii-scene-team-size")) || 5));
     const savedSelectedTab = localStorage.getItem("xiii-scene-selected-tab-v2");
@@ -475,6 +515,13 @@ async function initializeSceneSimulator() {
       if (modal.open) renderSceneModal();
     });
     grid.addEventListener("click", event => {
+      const lockToggle = event.target.closest("[data-scene-lock-toggle]");
+      if (lockToggle) {
+        const sceneId = lockToggle.dataset.sceneLockToggle;
+        const locked = toggleSceneLock(sceneId);
+        status.textContent = `${sceneId} ${locked ? "locked and moved to the bottom" : "unlocked and returned to the active sort"}.`;
+        return;
+      }
       const button = event.target.closest("[data-scene-open]");
       if (!button) return;
       renderSceneModal(button.dataset.sceneOpen);
@@ -486,7 +533,13 @@ async function initializeSceneSimulator() {
       const max = event.target.closest("[data-scene-max]");
       const undo = event.target.closest("[data-scene-undo]");
       const reset = event.target.closest("[data-scene-reset]");
-      if (enhance) {
+      const lockToggle = event.target.closest("[data-scene-lock-toggle]");
+      if (lockToggle) {
+        const sceneId = lockToggle.dataset.sceneLockToggle;
+        const locked = toggleSceneLock(sceneId);
+        renderSceneModal(sceneId);
+        status.textContent = `${sceneId} ${locked ? "locked and moved to the bottom" : "unlocked and returned to the active sort"}.`;
+      } else if (enhance) {
         const scene = sceneSimulatorState.data.scenes.find(item => item.id === enhance.dataset.sceneEnhance);
         updateSceneLevel(scene.id, sceneCurrentLevel(scene) + 1);
         status.textContent = `${scene.id} enhanced. CP and Score efficiency recalculated.`;
