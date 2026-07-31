@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Data v3-11830 report: 1.5th Anniversary, Saiko Yonebayashi, Legacy Recruitment, chain packs, LR Cells, and future data indicators.">
+  <title>Data v3-11830 · XIII Files Leaks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../leaks.css">
+  <script src="../leaks.js" defer></script>
+</head>
+<body>
+  <header class="leak-site-header">
+    <a class="brand" href="../../">
+      <span>Tokyo Ghoul Awakening</span>
+      <strong>XIII Files</strong>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="../../">Unit Tools</a>
+      <a href="../../scene-simulator/">Scene Simulator</a>
+      <a class="active" href="../" aria-current="page">Leaks</a>
+    </nav>
+  </header>
+
+  <main class="leak-main">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">XIII Files</a><span>/</span><a href="../">Leaks</a><span>/</span><span>Data v3-11830</span>
+    </nav>
+
+    <article>
+      <header class="report-hero">
+        <img class="report-hero-bg" src="./assets/anniversary-main.png" alt="" aria-hidden="true">
+        <div class="report-hero-copy">
+          <span class="status-label confirmed">APK data extracted</span>
+          <p class="kicker">July 31, 2026 report</p>
+          <h1>Data v3-11830</h1>
+          <p class="lead">The 1.5th Anniversary update: Saiko Yonebayashi, two anniversary characters, a 19-unit Legacy pool, seven scheduled pack windows, new LR Cells, and three incomplete future systems.</p>
+          <div class="version-strip" aria-label="Version information">
+            <span>App v3-10814</span><span>Resource v3-11807</span><span>Data v3-11830</span><span>UTC+8 schedules</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="report-layout">
+        <div class="report-body">
+          <section class="report-section" id="summary">
+            <div class="section-heading">
+              <div><p class="kicker">At a glance</p><h2>What this update contains</h2></div>
+              <span class="status-label confirmed">Fixed timestamps found</span>
+            </div>
+            <div class="summary-grid">
+              <div class="summary-card"><span>Main window</span><strong class="accent">Aug 4–18</strong><small>1.5th Anniversary Special and Saiko banner</small></div>
+              <div class="summary-card"><span>Characters</span><strong>3</strong><small>Saiko, Anniversary Ayato, Anniversary Naki</small></div>
+              <div class="summary-card"><span>Legacy pool</span><strong>19 units</strong><small>Choose three rate-ups; selection changes after 200 pulls</small></div>
+              <div class="summary-card"><span>Future indicators</span><strong>3 systems</strong><small>Active Cells, Unlimited Recruitment, Owl visibility</small></div>
+            </div>
+            <p class="callout"><strong>Reading guide:</strong> green “confirmed” labels mean a fixed timestamp or explicit configuration exists in the extracted data. Gold “future indicator” labels mean assets or configuration exist, but no fixed live schedule was found.</p>
+          </section>
+
+          <section class="report-section" id="schedule">
+            <div class="section-heading">
+              <div><p class="kicker">Confirmed schedule</p><h2>1.5th Anniversary timeline</h2></div>
+              <span class="status-label confirmed">UTC+8</span>
+            </div>
+            <div class="timeline">
+              <div class="timeline-row"><time datetime="2026-08-04T05:00:00+08:00">Aug 4 · 05:00</time><div><strong>Anniversary Special begins</strong><small>Sign-In, Point Shop, Path of Fortune, Special Draw, Advance Quests, time-limited Battle Pass, packs, and top-up rebate data become active.</small></div></div>
+              <div class="timeline-row"><time datetime="2026-08-04T05:00:00+08:00">Aug 4–9</time><div><strong>Legacy Custom Recruitment</strong><small>Select three rate-up characters from the confirmed 19-unit SSR pool.</small></div></div>
+              <div class="timeline-row"><time datetime="2026-08-04T05:00:00+08:00">Aug 4–18</time><div><strong>Saiko and Ayato recruitment windows</strong><small>Saiko guarantees at 200 recruits; Anniversary Ayato guarantees at 300.</small></div></div>
+              <div class="timeline-row"><time datetime="2026-08-11T05:00:00+08:00">Aug 11–18</time><div><strong>Naki Training Gift</strong><small>Naki is visible from August 4; the extracted data does not include a separate recruitment schedule.</small></div></div>
+              <div class="timeline-row"><time datetime="2026-08-18T05:00:00+08:00">Aug 18 · 05:00</time><div><strong>Main anniversary window closes</strong><small>Schedules remain subject to server-side changes before or during release.</small></div></div>
+            </div>
+            <div class="media-grid">
+              <button class="zoom-card" type="button" data-zoom data-caption="1.5th Anniversary Special background"><img src="./assets/anniversary-main.png" alt="1.5th Anniversary Special background"></button>
+              <button class="zoom-card" type="button" data-zoom data-caption="Path of Fortune event background"><img src="./assets/path-of-fortune.png" alt="Path of Fortune event background" loading="lazy"></button>
+              <button class="zoom-card" type="button" data-zoom data-caption="Special Draw event background"><img src="./assets/special-draw.png" alt="Special Draw event background" loading="lazy"></button>
+              <button class="zoom-card" type="button" data-zoom data-caption="Full visual overview of Data v3-11830"><img src="./assets/overview.png" alt="Visual overview of the Data v3-11830 extraction" loading="lazy"></button>
+            </div>
+          </section>
+
+          <section class="report-section" id="characters">
+            <div class="section-heading">
+              <div><p class="kicker">New roster data</p><h2>Anniversary characters</h2></div>
+              <span class="status-label confirmed">3 entries</span>
+            </div>
+            <div class="character-grid">
+              <article class="character-card">
+                <img src="./assets/saiko-full.png" alt="Saiko Yonebayashi Otaku Investigator full artwork" loading="lazy">
+                <div class="character-copy"><span class="unit-type">SSR · CCG · PVE Support</span><h3>Otaku Investigator Saiko Yonebayashi</h3><p>Balanced support built around Drowsy, self-recovery, CCG PVE stat support, and priority-ally ATK support.</p><ul class="unit-facts"><li><span>Banner</span><strong>Aug 4–18</strong></li><li><span>Featured rate</span><strong>1%</strong></li><li><span>Guarantee</span><strong>200 recruits</strong></li></ul></div>
+              </article>
+              <article class="character-card">
+                <img src="./assets/ayato-anniversary.png" alt="Ayato Kirishima 1.5th Anniversary full artwork" loading="lazy">
+                <div class="character-copy"><span class="unit-type">1.5th Anniversary</span><h3>Ayato Kirishima</h3><p>A separate anniversary recruitment configuration is present for the full August event window.</p><ul class="unit-facts"><li><span>Banner</span><strong>Aug 4–18</strong></li><li><span>Featured rate</span><strong>1%</strong></li><li><span>Guarantee</span><strong>300 recruits</strong></li></ul></div>
+              </article>
+              <article class="character-card">
+                <img src="./assets/naki-anniversary.png" alt="Naki 1.5th Anniversary full artwork" loading="lazy">
+                <div class="character-copy"><span class="unit-type">1.5th Anniversary</span><h3>Naki</h3><p>Roster visibility begins August 4, with a Training Gift configuration later in the anniversary period.</p><ul class="unit-facts"><li><span>Visible</span><strong>Aug 4</strong></li><li><span>Training Gift</span><strong>Aug 11–18</strong></li><li><span>Banner</span><strong>Not scheduled</strong></li></ul></div>
+              </article>
+            </div>
+            <div class="feature-split">
+              <div class="copy-panel"><h3>Saiko skill direction</h3><ul><li>Her active skill applies <strong>Drowsy</strong> while dealing damage.</li><li>Her passive grants <strong>Gluttony</strong>; after using an active skill she restores 30% of lost HP and gains <strong>Sated</strong>.</li><li>In PVE, allied CCG characters gain +20% basic stats and +15% ATK-related stats.</li><li>Her kit adds damage based on 12% of the target’s Max HP, capped at 180% of her ATK.</li><li>The ally with the highest initial ATK gains +12% ATK and can apply additional Weak stacks.</li></ul></div>
+              <button class="zoom-card" type="button" data-zoom data-caption="Otaku Investigator recruitment announcement"><img src="./assets/saiko-announcement.png" alt="Otaku Investigator recruitment announcement" loading="lazy"></button>
+            </div>
+          </section>
+
+          <section class="report-section" id="legacy">
+            <div class="section-heading">
+              <div><p class="kicker">August 4–9</p><h2>Legacy Custom Recruitment</h2></div>
+              <span class="status-label confirmed">Pool confirmed</span>
+            </div>
+            <div class="feature-split">
+              <button class="zoom-card" type="button" data-zoom data-caption="Confirmed 19-unit Legacy Custom Recruitment pool"><img src="./assets/legacy-pool.png" alt="Grid of the confirmed Legacy Custom Recruitment unit pool" loading="lazy"></button>
+              <div class="copy-panel"><h3>Recruitment rules</h3><p>Choose three characters for rate-up. The chosen set can be changed after 200 pulls.</p><div class="rate-row"><div><strong>3%</strong><span>SSR</span></div><div><strong>30%</strong><span>SR</span></div><div><strong>67%</strong><span>R</span></div></div></div>
+            </div>
+            <ol class="pool-list">
+              <li>Mentor Haise Sasaki</li><li>Bandaged Mysteries Eto</li><li>Fueguchi Ni</li><li>Growing Teenage Girl Hinami Fueguchi</li><li>Scorpion 1/56 Juzo Suzuya</li><li>Arata proto (Rampage) Iwao Kuroiwa</li><li>Rescue Uta</li><li>Torture Yakumo Omori</li><li>Special Class Ghoul Investigator Kiyoko Aura</li><li>Prisoner Naki</li><li>Chi She Kosuke Hoji</li><li>Anteiku Roma Hoito</li><li>Elegant Deception Sen Takatsuki</li><li>Anteiku Nishiki Nishio</li><li>Father’s Will Akira Mado</li><li>Anteiku</li><li>Revenge Tatara</li><li>Novelist Sen Takatsuki</li><li>Reliable Partner Renji Yomo</li>
+            </ol>
+          </section>
+
+          <section class="report-section" id="packs">
+            <div class="section-heading">
+              <div><p class="kicker">Fixed sale windows</p><h2>Chain packs and streak packs</h2></div>
+              <span class="status-label confirmed">7 windows</span>
+            </div>
+            <table class="schedule-table">
+              <thead><tr><th>Pack</th><th>Window (UTC+8)</th><th>Category</th></tr></thead>
+              <tbody>
+                <tr><td>Legendary Enhancement Stone Chain Bundle</td><td>Aug 4–7</td><td>Chain pack</td></tr>
+                <tr><td>Scene Core Chain Pack</td><td>Aug 5–8</td><td>Chain pack</td></tr>
+                <tr><td>Scene Core Chain Pack</td><td>Aug 9–12</td><td>Chain pack</td></tr>
+                <tr><td>Talent Certificate Chain Pack</td><td>Aug 14–17</td><td>Chain pack</td></tr>
+                <tr><td>Anniversary streak pack I</td><td>Aug 4–7</td><td>Streak pack</td></tr>
+                <tr><td>Anniversary streak pack II</td><td>Aug 9–12</td><td>Streak pack</td></tr>
+                <tr><td>Anniversary streak pack III</td><td>Aug 15–18</td><td>Streak pack</td></tr>
+              </tbody>
+            </table>
+            <div class="media-grid"><button class="zoom-card" type="button" data-zoom data-caption="Chain-pack artwork found in Data v3-11830"><img src="./assets/chain-packs.png" alt="Chain-pack artwork found in Data v3-11830" loading="lazy"></button><button class="zoom-card" type="button" data-zoom data-caption="New LR Cell artwork"><img src="./assets/new-lr-cells.png" alt="Centipede Rampage Ken Kaneki DEF LR Cell and Pet Boy Juzo Suzuya HP LR Cell" loading="lazy"></button></div>
+            <div class="copy-panel"><h3>Other confirmed additions</h3><ul><li><strong>Centipede Rampage Ken Kaneki</strong> DEF LR Cell entry.</li><li><strong>Pet Boy Juzo Suzuya</strong> HP LR Cell entry.</li><li>Seaside Carnival Rize received skill-execution fixes around shield/counter links and an active-skill internal flag. No displayed skill text or damage-value change was found.</li></ul></div>
+          </section>
+
+          <section class="report-section" id="future">
+            <div class="section-heading">
+              <div><p class="kicker">Prepared but not scheduled</p><h2>Future data indicators</h2></div>
+              <span class="status-label future">Not live confirmation</span>
+            </div>
+            <p class="callout">These items have assets, tables, or visibility records, but no complete fixed event schedule in this data version. Treat them as preparation—not a release announcement.</p>
+            <div class="future-grid">
+              <article class="future-card"><img src="./assets/active-cells.png" alt="Active Cells system interface assets" loading="lazy"><div class="future-copy"><span class="status-label future">Future indicator</span><h3>Active Cells system</h3><p><code>RogCellEvent</code> and <code>RogCellEventRate</code> were added with 143 event definitions and 14 rate rows, plus interface artwork. No Activity record or fixed schedule was found.</p></div></article>
+              <article class="future-card"><img src="./assets/unlimited-recruitment.png" alt="Unlimited Recruitment interface assets" loading="lazy"><div class="future-copy"><span class="status-label future">Future indicator</span><h3>Unlimited Recruitment</h3><p>Recruitment art and configuration are present, but no fixed opening date exists in this extraction.</p></div></article>
+              <article class="future-card"><img src="./assets/owl-readiness.png" alt="Owl of Readiness Yoshimura artwork" loading="lazy"><div class="future-copy"><span class="status-label future">Visibility only</span><h3>Owl of Readiness Yoshimura</h3><p>Roster display remains set for August 10 at 05:00 UTC+8. This is a strong intended-release indicator, but no explicit banner schedule was found.</p></div></article>
+            </div>
+          </section>
+
+          <section class="report-section" id="technical">
+            <div class="section-heading"><div><p class="kicker">Extraction notes</p><h2>Technical change summary</h2></div><span class="status-label technical">Data diff</span></div>
+            <div class="fact-grid">
+              <div class="fact-card"><span>TextAsset tables</span><strong>410 → 412</strong><small>Two new tables: RogCellEvent and RogCellEventRate.</small></div>
+              <div class="fact-card"><span>Activity records</span><strong>+51</strong><small>New event and sale-window configurations.</small></div>
+              <div class="fact-card"><span>HeroBase</span><strong>+1 unit</strong><small>New unit record 1172.</small></div>
+              <div class="fact-card"><span>FightingSkill</span><strong>+56</strong><small>New and updated skill records.</small></div>
+              <div class="fact-card"><span>English text</span><strong>+304</strong><small>New translation keys; 11 existing entries changed.</small></div>
+              <div class="fact-card"><span>Assets touched</span><strong>227</strong><small>July 31 extraction/download set, including character 1172 assets.</small></div>
+            </div>
+            <p class="method-note">This page summarizes locally extracted APK/resource data and compares it with the previous July 28 snapshot. It is an unofficial community report. Fixed client timestamps are stronger evidence than filenames or unused assets, but any schedule can still be changed through server configuration.</p>
+          </section>
+        </div>
+
+        <aside class="report-toc" aria-label="On this page">
+          <strong>On this page</strong>
+          <a href="#summary">Summary</a><a href="#schedule">Schedule</a><a href="#characters">Characters</a><a href="#legacy">Legacy pool</a><a href="#packs">Packs &amp; LR Cells</a><a href="#future">Future indicators</a><a href="#technical">Technical notes</a>
+        </aside>
+      </div>
+
+      <nav class="page-nav" aria-label="Report navigation">
+        <span>← No older report</span><a href="../">All leak reports</a><span>No newer report →</span>
+      </nav>
+    </article>
+  </main>
+
+  <dialog class="image-viewer" id="image-viewer" aria-label="Full-size extracted image">
+    <button type="button" aria-label="Close image viewer">×</button>
+    <figure><img alt=""><figcaption></figcaption></figure>
+  </dialog>
+
+  <footer class="leak-footer"><span>Presented by ICX (5081)</span><span>Unofficial community research · Data v3-11830</span></footer>
+</body>
+</html>

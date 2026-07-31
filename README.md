@@ -1,6 +1,8 @@
 # XIII Files
 
-A community unit archive, CP comparison tool, team builder, and APK-verified Carnival Banner Simulator for Tokyo Ghoul Awakening.
+A community unit archive, battle simulator, team builder, enhancement planners, and versioned APK data-report archive for Tokyo Ghoul Awakening.
+
+Data-mined update reports are indexed under `/leaks/`, with one permanent page per data version (for example, `/leaks/data-v3-11830/`).
 
 The simulator audit and exact rates are documented in `CARNIVAL-SIMULATOR-AUDIT.md`.
 
