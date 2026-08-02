@@ -1,6 +1,7 @@
 const SCENE_TAB_ORDER = ["all", "re", "anteiku", "no-org", "aogiri", "ccg"];
 const SCENE_TAB_LABELS = { all: "All Characters", re: ":RE", anteiku: "Anteiku", "no-org": "No Org", aogiri: "Aogiri Tree", ccg: "CCG" };
 const SCENE_TAB_SET = new Set(SCENE_TAB_ORDER);
+const UNIVERSAL_SCENE_TABS = new Set(["all", "re"]);
 const SCENE_RANK_ORDER = ["N", "N+", "R", "R+", "SR", "SR+", "SSR", "SSR+", "UR", "UR+", "LR"];
 const SCENE_TOUR_STORAGE_KEY = "xiii-scene-tour-seen-v1";
 const SCENE_LOCK_STORAGE_KEY = "xiii-scene-locked-v1";
@@ -311,6 +312,10 @@ function filteredScenes() {
   return scenes.sort((a, b) => {
     const lockedOrder = Number(sceneIsLocked(a)) - Number(sceneIsLocked(b));
     if (lockedOrder) return lockedOrder;
+    if (sceneSimulatorState.showAllEnabled) {
+      const universalOrder = Number(!UNIVERSAL_SCENE_TABS.has(a.category)) - Number(!UNIVERSAL_SCENE_TABS.has(b.category));
+      if (universalOrder) return universalOrder;
+    }
     return (sorters[sceneSimulatorState.sort] || sorters.id)(a, b)
       || a.id.localeCompare(b.id, undefined, { numeric: true });
   });
