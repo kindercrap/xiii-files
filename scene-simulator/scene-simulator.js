@@ -1,7 +1,7 @@
 const SCENE_TAB_ORDER = ["all", "re", "anteiku", "no-org", "aogiri", "ccg"];
 const SCENE_TAB_LABELS = { all: "All Characters", re: ":RE", anteiku: "Anteiku", "no-org": "No Org", aogiri: "Aogiri Tree", ccg: "CCG" };
 const SCENE_TAB_SET = new Set(SCENE_TAB_ORDER);
-const UNIVERSAL_SCENE_TABS = new Set(["all", "re"]);
+const SCENE_SCOPE_TIE_PRIORITY = { all: 0, re: 1 };
 const SCENE_RANK_ORDER = ["N", "N+", "R", "R+", "SR", "SR+", "SSR", "SSR+", "UR", "UR+", "LR"];
 const SCENE_TOUR_STORAGE_KEY = "xiii-scene-tour-seen-v1";
 const SCENE_LOCK_STORAGE_KEY = "xiii-scene-locked-v1";
@@ -113,6 +113,7 @@ function sceneRecommendationRanks() {
   candidates.sort((a, b) => sceneNextEfficiency(b) - sceneNextEfficiency(a)
     || sceneNextCp(b) - sceneNextCp(a)
     || b.totalCpPerUnit - a.totalCpPerUnit
+    || (SCENE_SCOPE_TIE_PRIORITY[a.category] ?? 2) - (SCENE_SCOPE_TIE_PRIORITY[b.category] ?? 2)
     || a.id.localeCompare(b.id, undefined, { numeric: true }));
   return new Map(candidates.slice(0, 5).map((scene, index) => [scene.id, index + 1]));
 }
@@ -312,12 +313,11 @@ function filteredScenes() {
   return scenes.sort((a, b) => {
     const lockedOrder = Number(sceneIsLocked(a)) - Number(sceneIsLocked(b));
     if (lockedOrder) return lockedOrder;
-    if (sceneSimulatorState.showAllEnabled) {
-      const universalOrder = Number(!UNIVERSAL_SCENE_TABS.has(a.category)) - Number(!UNIVERSAL_SCENE_TABS.has(b.category));
-      if (universalOrder) return universalOrder;
-    }
-    return (sorters[sceneSimulatorState.sort] || sorters.id)(a, b)
-      || a.id.localeCompare(b.id, undefined, { numeric: true });
+    const selectedOrder = (sorters[sceneSimulatorState.sort] || sorters.id)(a, b);
+    if (selectedOrder) return selectedOrder;
+    const scopeTieOrder = (SCENE_SCOPE_TIE_PRIORITY[a.category] ?? 2) - (SCENE_SCOPE_TIE_PRIORITY[b.category] ?? 2);
+    if (scopeTieOrder) return scopeTieOrder;
+    return a.id.localeCompare(b.id, undefined, { numeric: true });
   });
 }
 
