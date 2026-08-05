@@ -101,8 +101,8 @@ const translations = {
     teamStrategy: "Team strategy & goal", teamStrategyPlaceholder: "Explain why this team works, its playstyle, and its goal...", shareTeam: "Share Team"
   },
   zh: {
-    forceTalent: "CCG Force Talent Simulator",
-    sceneSimulator: "Scene Simulator",
+    forceTalent: "势力天赋模拟器",
+    sceneSimulator: "场景模拟器",
     subtitle: "东京喰种：觉醒", archive: "角色档案", battle: "战力对决", simulator: "战斗模拟器", damageSimulator: "伤害模拟器", builder: "队伍编成", carnival: "嘉年华招募模拟器", potentialWheel: "潜能转盘模拟器",
     localDatabase: "本地角色数据库", rarity: "稀有度", faction: "阵营", sort: "排序", searchName: "按名称搜索",
     all: "全部", ccg: "CCG（高阶与低阶）", anteiku: "安定区", noOrg: "无所属", defaultSort: "默认",
@@ -113,7 +113,8 @@ const translations = {
     threeTeam: "三队编成", builderDesc: "创建三支队伍，每队四名主力与一名后备。可在队伍间拖放角色。",
     teams: "支队伍", mainLineup: "主力阵容", backup: "后备", teamCp: "队伍战力", presented: "由 ICX (5081) 呈现",
     searchUnits: "按角色名称或称号搜索", allFactions: "全部阵营", clearSlot: "清除此位置", unitPool: "角色选择",
-    selectUnit: "选择角色", emptySlot: "空位置", addAssistant: "添加助战", unit: "角色", mainUnits: "名主力", dragHint: "拖动以调整", noMatches: "没有符合条件的角色。"
+    selectUnit: "选择角色", emptySlot: "空位置", addAssistant: "添加助战", unit: "角色", mainUnits: "名主力", dragHint: "拖动以调整", noMatches: "没有符合条件的角色。",
+    teamStrategy: "队伍策略与目标", teamStrategyPlaceholder: "说明这支队伍的优势、玩法与目标……", shareTeam: "分享队伍"
   }
 };
 
@@ -253,6 +254,7 @@ function applyLanguage() {
     button.setAttribute("aria-pressed", String(active));
   });
   renderTeamBuilder();
+  window.XIII_I18N?.setLanguage(state.language, { persist: false, announce: false });
 }
 
 function unitMatchesFaction(unit, faction) {
