@@ -5,6 +5,7 @@ const SCENE_SCOPE_TIE_PRIORITY = { all: 0, re: 1 };
 const SCENE_RANK_ORDER = ["N", "N+", "R", "R+", "SR", "SR+", "SSR", "SSR+", "UR", "UR+", "LR"];
 const SCENE_TOUR_STORAGE_KEY = "xiii-scene-tour-seen-v1";
 const SCENE_LOCK_STORAGE_KEY = "xiii-scene-locked-v1";
+const SCENE_RESET_BACKUP_STORAGE_KEY = "xiii-scene-reset-backup-v1";
 
 const sceneTourSteps = [
   {
@@ -143,6 +144,52 @@ function saveSceneSimulatorState() {
   localStorage.setItem("xiii-scene-enabled-tabs-v2", JSON.stringify([...sceneSimulatorState.enabledTabs]));
   localStorage.setItem("xiii-scene-show-all-tabs-v2", String(sceneSimulatorState.showAllEnabled));
   localStorage.setItem(SCENE_LOCK_STORAGE_KEY, JSON.stringify([...sceneSimulatorState.lockedIds]));
+}
+
+function normalizedSceneLevels(levels) {
+  if (!levels || typeof levels !== "object" || Array.isArray(levels) || !sceneSimulatorState.data) return {};
+  const normalized = {};
+  sceneSimulatorState.data.scenes.forEach(scene => {
+    const level = Math.max(1, Math.min(scene.maxLevel, Number(levels[scene.id]) || 1));
+    if (level > 1) normalized[scene.id] = level;
+  });
+  return normalized;
+}
+
+function readSceneResetBackup() {
+  try {
+    const backup = JSON.parse(localStorage.getItem(SCENE_RESET_BACKUP_STORAGE_KEY) || "null");
+    if (!backup || typeof backup !== "object") return null;
+    const levels = normalizedSceneLevels(backup.levels);
+    return Object.keys(levels).length ? { ...backup, levels } : null;
+  } catch {
+    return null;
+  }
+}
+
+function createSceneResetBackup(reason = "reset-all") {
+  const levels = normalizedSceneLevels(sceneSimulatorState.levels);
+  if (!Object.keys(levels).length) return false;
+  localStorage.setItem(SCENE_RESET_BACKUP_STORAGE_KEY, JSON.stringify({
+    version: 1,
+    createdAt: new Date().toISOString(),
+    reason,
+    levels
+  }));
+  return true;
+}
+
+function clearSceneResetBackup() {
+  localStorage.removeItem(SCENE_RESET_BACKUP_STORAGE_KEY);
+}
+
+function updateSceneUndoResetButton() {
+  const button = document.querySelector("#scene-undo-reset");
+  if (!button) return;
+  const available = Boolean(readSceneResetBackup());
+  button.disabled = !available;
+  button.classList.toggle("available", available);
+  button.title = available ? "Reset backup is available" : "There is no reset backup to restore";
 }
 
 function sceneUsageSummary() {
@@ -421,6 +468,7 @@ function toggleSceneLock(sceneId) {
 async function initializeSceneSimulator() {
   const grid = document.querySelector("#scene-grid");
   const modal = document.querySelector("#scene-simulator-modal");
+  const resetConfirm = document.querySelector("#scene-reset-confirm");
   const status = document.querySelector("#scene-status");
   try {
     sceneSimulatorState.data = await fetch("../scene-simulator-data.json").then(checkResponse).then(response => response.json());
@@ -457,6 +505,7 @@ async function initializeSceneSimulator() {
     }
     try { localStorage.setItem("xiii-scene-re-tab-added-v1", "1"); } catch {}
     document.querySelector("#scene-team-size").value = String(sceneSimulatorState.teamSize);
+    updateSceneUndoResetButton();
 
     const showAllToggle = document.querySelector("#scene-show-all-enabled");
     const renderTabControls = () => {
@@ -559,14 +608,43 @@ async function initializeSceneSimulator() {
         updateSceneLevel(scene.id, targetLevel);
         status.textContent = `${scene.id} reverted one enhancement level to ${targetRank}. Used Score and CP recalculated.`;
       } else if (reset) {
+        createSceneResetBackup(`reset-scene:${reset.dataset.sceneReset}`);
         updateSceneLevel(reset.dataset.sceneReset, 1);
+        updateSceneUndoResetButton();
         status.textContent = `${reset.dataset.sceneReset} reset to N.`;
       }
     });
     document.querySelector("#scene-reset-all").addEventListener("click", () => {
+      resetConfirm.showModal();
+    });
+    document.querySelector("#scene-reset-cancel").addEventListener("click", () => resetConfirm.close());
+    document.querySelector("#scene-reset-confirm-action").addEventListener("click", () => {
+      const backedUp = createSceneResetBackup("reset-all");
       sceneSimulatorState.levels = {};
       saveSceneSimulatorState();
-      status.textContent = "All Scene enhancements reset to N. Unlock status is unchanged.";
+      updateSceneUndoResetButton();
+      resetConfirm.close();
+      status.textContent = backedUp
+        ? "All Scene enhancements reset to N. A backup is ready if you need to undo."
+        : "All Scene enhancements are already at N. Nothing was changed.";
+      renderSceneGrid();
+      if (modal.open) renderSceneModal();
+    });
+    resetConfirm.addEventListener("click", event => {
+      if (event.target === resetConfirm) resetConfirm.close();
+    });
+    document.querySelector("#scene-undo-reset").addEventListener("click", () => {
+      const backup = readSceneResetBackup();
+      if (!backup) {
+        updateSceneUndoResetButton();
+        status.textContent = "There is no reset backup to restore.";
+        return;
+      }
+      sceneSimulatorState.levels = backup.levels;
+      saveSceneSimulatorState();
+      clearSceneResetBackup();
+      updateSceneUndoResetButton();
+      status.textContent = "Previous Scene enhancements restored from backup.";
       renderSceneGrid();
       if (modal.open) renderSceneModal();
     });

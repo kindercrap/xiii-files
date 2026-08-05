@@ -1824,8 +1824,14 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 .scene-tab-options > label { display: flex; align-items: center; gap: 7px; min-height: 28px; color: #d8dbe1; font-size: 9px; font-weight: 700; cursor: pointer; }
 .scene-tab-options input { width: 15px; height: 15px; margin: 0; accent-color: var(--scene-green); }
 .scene-tab-options small { color: #777b84; font-size: 8px; }
-.scene-reset-all { align-self: end; height: 34px; padding: 0 12px; border: 1px solid #5b3036; border-radius: 0; color: #d899a2; background: #241217; font-size: 9px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+.scene-reset-actions { display: flex; align-self: end; gap: 5px; }
+.scene-reset-all, .scene-undo-reset { height: 34px; padding: 0 12px; border-radius: 0; font-size: 9px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+.scene-reset-all { border: 1px solid #5b3036; color: #d899a2; background: #241217; }
 .scene-reset-all:hover { color: #fff; background: #4a1b24; }
+.scene-undo-reset { border: 1px solid #426357; color: #78b69f; background: #101b17; }
+.scene-undo-reset.available { color: #78e5bb; border-color: #45a982; box-shadow: inset 0 2px #42d29d; }
+.scene-undo-reset:hover:not(:disabled) { color: #07130f; background: #63d9ad; }
+.scene-undo-reset:disabled { opacity: .35; cursor: default; }
 
 .scene-cp-method { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: solid #5a4520; border-width: 0 1px 1px; background: #1c160c; }
 .scene-cp-method > strong { flex: 0 0 auto; color: #f0c66f; font-size: 9px; letter-spacing: .12em; }
@@ -1957,6 +1963,15 @@ select:focus, input:focus { border-color: var(--accent); background: #161619; bo
 
 .scene-simulator-modal { width: min(980px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; border: 1px solid #595248; border-radius: 0; color: #ededf0; background: #0b0c0e; }
 .scene-simulator-modal::backdrop { background: #000c; backdrop-filter: blur(3px); }
+.scene-reset-confirm { width: min(470px, calc(100vw - 28px)); padding: 0; border: 1px solid #6e4a37; border-radius: 0; color: #ededf0; background: #0d0d0f; }
+.scene-reset-confirm::backdrop { background: #000d; backdrop-filter: blur(3px); }
+.scene-reset-confirm-shell { padding: 22px; border-top: 3px solid #b33a4b; }
+.scene-reset-confirm-shell h2 { margin: 5px 0 9px; font-size: 21px; }
+.scene-reset-confirm-shell > p:not(.eyebrow) { margin: 0; color: #a8abb2; font-size: 11px; line-height: 1.6; }
+.scene-reset-confirm-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 20px; }
+.scene-reset-confirm-actions button { min-height: 36px; padding: 0 14px; border: 1px solid #414249; border-radius: 0; color: #c7c9cf; background: #17181c; font-size: 9px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+.scene-reset-confirm-actions button:hover { filter: brightness(1.2); }
+.scene-reset-confirm-actions button.danger { border-color: #a52b3e; color: #fff; background: #a51f35; }
 .scene-modal-shell { position: relative; min-height: 320px; padding: 14px; }
 .scene-modal-shell > .modal-close { top: 13px; right: 13px; z-index: 5; }
 .scene-modal-header { display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: 16px; align-items: center; padding: 0 50px 14px 0; border-bottom: 1px solid #343239; }

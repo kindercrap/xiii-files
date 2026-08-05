@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../styles.css?v=20260805-reset-safety">
 </head>
 <body>
   <header class="site-header scene-page-header">
@@ -93,7 +93,10 @@
         <label class="scene-search"><span>Search</span><input id="scene-search" type="search" placeholder="Search unlock condition or Scene ID"></label>
         <label><span>Sort by</span><select id="scene-sort"><option value="max-cp" selected>Highest maximum CP</option><option value="next-efficiency">Best next CP / Score</option><option value="next-cp">Highest next CP gain</option><option value="max-efficiency">Best total CP / Score</option><option value="id">Scene ID</option></select></label>
         <label><span>Matching units in team</span><select id="scene-team-size"><option value="1">1 unit</option><option value="2">2 units</option><option value="3">3 units</option><option value="4">4 units</option><option value="5" selected>5 units</option></select></label>
-        <button id="scene-reset-all" class="scene-reset-all" type="button">Reset enhancements</button>
+        <div class="scene-reset-actions">
+          <button id="scene-undo-reset" class="scene-undo-reset" type="button" aria-label="Undo most recent Scene reset" disabled>Undo Reset</button>
+          <button id="scene-reset-all" class="scene-reset-all" type="button">Reset enhancements</button>
+        </div>
       </section>
 
       <div class="scene-cp-method">
@@ -145,7 +148,19 @@
     </div>
   </dialog>
 
-  <script src="../i18n.js?v=20260805"></script>
-  <script src="./scene-simulator.js"></script>
+  <dialog id="scene-reset-confirm" class="scene-reset-confirm" aria-labelledby="scene-reset-confirm-title" aria-describedby="scene-reset-confirm-description">
+    <div class="scene-reset-confirm-shell">
+      <p class="eyebrow">Reset protection</p>
+      <h2 id="scene-reset-confirm-title">Reset all Scene enhancements?</h2>
+      <p id="scene-reset-confirm-description">A backup of your current enhancement levels will be saved before resetting. Locked scenes and other settings will not change.</p>
+      <div class="scene-reset-confirm-actions">
+        <button id="scene-reset-cancel" type="button">Cancel</button>
+        <button id="scene-reset-confirm-action" class="danger" type="button">Reset all enhancements</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../i18n.js?v=20260805-reset-safety"></script>
+  <script src="./scene-simulator.js?v=20260805-reset-safety"></script>
 </body>
 </html>
